@@ -19,7 +19,12 @@ RUN set -eu; \
     && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
         ca-certificates tzdata tini libstdc++6 libatomic1 ffmpeg libchromaprint-tools chromium xvfb xauth python3 python3-venv default-jdk-headless enjarify libandroid-json-java libjsoup-java libgoogle-gson-java libokhttp-java libokio-java \
     && sed -i -E "s#https?://[^/[:space:]]+#${DEBIAN_MIRROR}#g" /etc/apt/sources.list.d/debian.sources \
-    && if [ -f /usr/share/java/okhttp.jar ] && [ ! -e /usr/share/java/okhttp3.jar ]; then ln -sf okhttp.jar /usr/share/java/okhttp3.jar; fi \
+    && mkdir -p /opt/mediago/java-libs \
+    && for pkg in libandroid-json-java libjsoup-java libgoogle-gson-java libokhttp-java libokio-java; do \
+        for jf in $(dpkg -L "$pkg" 2>/dev/null | grep -E '\.jar$' | sort -u); do \
+            if [ -f "$jf" ]; then ln -sf "$jf" "/opt/mediago/java-libs/$(basename "$jf")"; fi; \
+        done; \
+    done \
     && python3 -m venv /opt/venv \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
