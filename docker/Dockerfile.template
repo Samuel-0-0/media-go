@@ -3,7 +3,7 @@
 # This file is self-contained. The only other build input is mediago-linux-ARCH.
 
 ARG BASE_IMAGE_REGISTRY=docker.io/library
-FROM ${BASE_IMAGE_REGISTRY}/node:22-trixie-slim AS node-runtime
+FROM ${BASE_IMAGE_REGISTRY}/node:26-trixie-slim AS node-runtime
 
 FROM ${BASE_IMAGE_REGISTRY}/debian:trixie-slim AS runtime-base
 ARG DEBIAN_MIRROR=http://deb.debian.org
@@ -17,7 +17,7 @@ RUN set -eu; \
     sed -i -E "s#https?://deb.debian.org#${bootstrap_mirror}#g" /etc/apt/sources.list.d/debian.sources; \
     apt-get update \
     && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-        ca-certificates tzdata tini libstdc++6 libatomic1 ffmpeg libchromaprint-tools chromium xvfb xauth python3 python3-venv default-jdk-headless enjarify libandroid-json-java libjsoup-java libgoogle-gson-java libokhttp-java libokio-java \
+        ca-certificates tzdata tini libcap2-bin libstdc++6 libatomic1 ffmpeg libchromaprint-tools chromium xvfb xauth python3 python3-venv default-jdk-headless enjarify libandroid-json-java libjsoup-java libgoogle-gson-java libokhttp-java libokio-java \
     && sed -i -E "s#https?://[^/[:space:]]+#${DEBIAN_MIRROR}#g" /etc/apt/sources.list.d/debian.sources \
     && mkdir -p /opt/mediago/java-libs \
     && for pkg in libandroid-json-java libjsoup-java libgoogle-gson-java libokhttp-java libokio-java; do \
@@ -34,21 +34,26 @@ COPY <<'MEDIAGO_REQUIREMENTS' /opt/mediago/requirements-spider.txt
 @@PYTHON_REQUIREMENTS@@
 MEDIAGO_REQUIREMENTS
 RUN --mount=type=cache,target=/root/.cache/pip \
-    /opt/venv/bin/python -m pip install --index-url "${PIP_INDEX_URL}" --only-binary=:all: \
+    ( /opt/venv/bin/python -m pip install --index-url "${PIP_INDEX_URL}" --only-binary=:all: \
         --disable-pip-version-check -r /opt/mediago/requirements-spider.txt \
+      || { [ "${PIP_INDEX_URL}" != "https://pypi.org/simple" ] \
+           && echo "[WARN] Mirror ${PIP_INDEX_URL} missing package(s); retrying with fallback https://pypi.org/simple" \
+           && /opt/venv/bin/python -m pip install --index-url "${PIP_INDEX_URL}" --extra-index-url https://pypi.org/simple --only-binary=:all: \
+              --disable-pip-version-check -r /opt/mediago/requirements-spider.txt; } ) \
     && /opt/venv/bin/python -m pip check
 RUN groupadd --gid 1000 app \
     && useradd --uid 1000 --gid app --create-home --shell /usr/sbin/nologin app \
     && mkdir -p /data/downloads \
     && chown -R app:app /data
 ENV PATH="/opt/venv/bin:${PATH}" \
-    PORT=8080 \
+    HTTP_PORT=80 \
+    HTTPS_PORT=443 \
     DATA_DIR=/data \
     DOWNLOAD_DIR=/data/downloads \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     CHROMIUM_BIN=/usr/bin/chromium \
-    MEDIAGO_RUNTIME_REV=1.0.4 \
+    MEDIAGO_RUNTIME_REV=1.0.5 \
     MEDIAGO_APP_BIN=/app/mediago \
     MEDIAGO_HOT_BIN=/data/bin/mediago \
     LANG=C.UTF-8
@@ -57,6 +62,7 @@ FROM runtime-base AS app
 WORKDIR /app
 ARG TARGETARCH
 COPY --chmod=755 mediago-linux-${TARGETARCH} /app/mediago
+RUN setcap 'cap_net_bind_service=+ep' /app/mediago || true
 RUN ln -sf /app/mediago /usr/local/bin/mediago \
     && printf '#!/bin/sh\nexec /app/mediago --clear-lock "$@"\n' > /usr/local/bin/clear-lock \
     && chmod 755 /usr/local/bin/clear-lock
@@ -68,7 +74,7 @@ COPY --chmod=755 <<'MEDIAGO_ENTRYPOINT' /app/docker-entrypoint.sh
 MEDIAGO_ENTRYPOINT
 RUN sed -i 's/\r$//' /app/docker-entrypoint.sh
 USER app
-EXPOSE 8080
+EXPOSE 80 443
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
     CMD ["/opt/venv/bin/python", "/app/docker-healthcheck.py"]
 ENTRYPOINT ["/usr/bin/tini", "-g", "--", "/app/docker-entrypoint.sh"]
