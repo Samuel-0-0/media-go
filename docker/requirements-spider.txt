@@ -2,7 +2,7 @@
 # pycryptodome provides Crypto.*, used by existing AES-based spiders.
 requests==2.34.2
 lxml==6.2.1
-pycryptodome==4.7.0
+pycryptodome==4.8.0
 beautifulsoup4==4.15.0
 pyquery==2.1.0
 cssselect==1.6.0
