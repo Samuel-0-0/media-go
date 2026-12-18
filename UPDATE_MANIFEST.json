@@ -1,16 +1,16 @@
 {
-    "version":  "2.27.29",
-    "min_runtime_rev":  "1.0.5",
+    "version":  "2.27.36",
+    "min_runtime_rev":  "1.0.6",
     "docker_upgrade_note":  "",
-    "updated_at":  "2026-12-17T16:23:36Z",
+    "updated_at":  "2026-12-18T05:19:47Z",
     "assets":  {
                    "linux-amd64":  {
                                        "url":  "https://github.com/Samuel-0-0/media-go/raw/refs/heads/main/docker/mediago-linux-amd64",
-                                       "sha256":  "57ebb9033df34964d3798f031badefa5a141e4bbb26d1f4ec5627ae5c2f8ceb9"
+                                       "sha256":  "31eeb7e265cbfab4dd7bd0329f03ad3bfea84bee58b54391d907642a00513dcf"
                                    },
                    "linux-arm64":  {
                                        "url":  "https://github.com/Samuel-0-0/media-go/raw/refs/heads/main/docker/mediago-linux-arm64",
-                                       "sha256":  "9c56a0805f18a7eaadfb19e6a36d26ba21bdb4f0f3e4388976b38c6aa66eeb75"
+                                       "sha256":  "031dd5b7953210dd3bc8b31430f51b9076e9acf1d5f66d9e26fd2a218b675768"
                                    }
                }
 }

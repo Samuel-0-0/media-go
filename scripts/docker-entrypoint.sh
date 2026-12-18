@@ -57,10 +57,29 @@ forward_signal() {
 
 trap forward_signal TERM INT
 
+launch_binary() {
+  bin_path="$1"
+  shift
+  if [ "$(id -u)" = "0" ]; then
+    mkdir -p "$DATA_DIR" "$DATA_DIR/bin" 2>/dev/null || true
+    chown 1000:1000 "$DATA_DIR" "$DATA_DIR/bin" 2>/dev/null || true
+    if [ -e "$HOT_BIN" ]; then
+      chown 1000:1000 "$HOT_BIN" 2>/dev/null || true
+    fi
+    if [ -e "$HOT_BAK" ]; then
+      chown 1000:1000 "$HOT_BAK" 2>/dev/null || true
+    fi
+    if command -v setpriv >/dev/null 2>&1; then
+      exec setpriv --reuid=1000 --regid=1000 --init-groups --inh-caps=+net_bind_service --ambient-caps=+net_bind_service "$bin_path" "$@"
+    fi
+  fi
+  exec "$bin_path" "$@"
+}
+
 while true; do
   BIN="$(pick_binary)"
   START_TS="$(date +%s)"
-  "$BIN" "$@" &
+  launch_binary "$BIN" "$@" &
   CHILD_PID=$!
   set +e
   wait "$CHILD_PID"

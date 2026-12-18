@@ -53,7 +53,7 @@ ENV PATH="/opt/venv/bin:${PATH}" \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     CHROMIUM_BIN=/usr/bin/chromium \
-    MEDIAGO_RUNTIME_REV=1.0.5 \
+    MEDIAGO_RUNTIME_REV=1.0.6 \
     MEDIAGO_APP_BIN=/app/mediago \
     MEDIAGO_HOT_BIN=/data/bin/mediago \
     LANG=C.UTF-8
@@ -73,13 +73,13 @@ COPY --chmod=755 <<'MEDIAGO_ENTRYPOINT' /app/docker-entrypoint.sh
 @@ENTRYPOINT@@
 MEDIAGO_ENTRYPOINT
 RUN sed -i 's/\r$//' /app/docker-entrypoint.sh
-USER app
 EXPOSE 80 443
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
     CMD ["/opt/venv/bin/python", "/app/docker-healthcheck.py"]
 ENTRYPOINT ["/usr/bin/tini", "-g", "--", "/app/docker-entrypoint.sh"]
 
 FROM app AS verify
+USER app
 WORKDIR /home/app
 COPY --chown=1000:1000 <<'MEDIAGO_RUNTIME_CHECK' /home/app/verify-runtime.py
 @@RUNTIME_CHECK@@
