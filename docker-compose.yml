@@ -1,0 +1,30 @@
+# MediaGo Docker Compose
+# Repository: https://github.com/Samuel-0-0/media-go
+# Multi-arch prebuilt image (linux/amd64, linux/arm64) published via GitHub Actions (GHCR).
+#
+# Quick start:
+#   docker compose up -d
+# Upgrade to latest release:
+#   docker compose pull && docker compose up -d
+
+services:
+  media-go:
+    image: ghcr.io/samuel-0-0/media-go:${MEDIAGO_TAG:-latest}
+    # If building locally from a generated two-file package, comment out `image:` above and uncomment below:
+    # build:
+    #   context: ./build/docker-package-amd64
+    #   target: runtime
+    container_name: media-go
+    restart: unless-stopped
+    stop_grace_period: 30s
+    # Tip: For LAN DLNA auto-discovery (UDP 1900), you may switch to `network_mode: host`
+    # and comment out the `ports:` section below.
+    ports:
+      - "${HTTP_PORT:-80}:${HTTP_PORT:-80}"
+      - "${HTTPS_PORT:-443}:${HTTPS_PORT:-443}"
+    environment:
+      HTTP_PORT: ${HTTP_PORT:-80}
+      HTTPS_PORT: ${HTTPS_PORT:-443}
+      DATA_DIR: ${DATA_DIR:-/data}
+    volumes:
+      - ./data:/data
