@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="web-next/public/assets/logo.svg" alt="MediaGo Logo" width="96" height="96" />
+<img src="logo.png" alt="MediaGo Logo" width="96" height="96" />
 
 # MediaGo
 
@@ -9,7 +9,7 @@
 *开箱即用 · 8 国语言 · 离线秒开 · 跨端同步 · 越用越懂你*
 
 <p>
-  <a href="https://github.com/Samuel-0-0/media-go/releases"><img src="https://img.shields.io/badge/Version-v2.48.0-f59e0b?style=for-the-badge" alt="Version" /></a>
+  <a href="https://github.com/Samuel-0-0/media-go/releases"><img src="https://img.shields.io/badge/Version-v2.51.1-f59e0b?style=for-the-badge" alt="Version" /></a>
   <a href="https://github.com/Samuel-0-0/media-go/pkgs/container/media-go"><img src="https://img.shields.io/badge/GHCR-amd64%20%7C%20arm64-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="GHCR Docker Image" /></a>
   <img src="https://img.shields.io/badge/i18n-8%20Languages-06b6d4?style=for-the-badge" alt="8 Languages" />
   <img src="https://img.shields.io/badge/多端适配-桌面%20%7C%20手机%20%7C%20PWA%20%7C%20车机-10b981?style=for-the-badge" alt="Multi-Device" />
@@ -160,7 +160,7 @@ docker run -d \
 
 <div align="center">
 
-仓库地址：[github.com/Samuel-0-0/media-go](https://github.com/Samuel-0-0/media-go) · 当前版本：**v2.48.0**
+仓库地址：[github.com/Samuel-0-0/media-go](https://github.com/Samuel-0-0/media-go) · 当前版本：**v2.51.1**
 
 **如果 MediaGo 让你的日常观影更轻松省心，欢迎点一颗 ⭐ Star 支持！**
 

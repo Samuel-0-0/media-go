@@ -1,6 +1,6 @@
 # MediaGo MCP 接口接入与 AI 工具使用指南
 
-> 适用版本：**MediaGo v2.48.0**
+> 适用版本：**MediaGo v2.49.2**
 > 协议标准：**Model Context Protocol (MCP) over Streamable HTTP (JSON-RPC 2.0)**，协议版本 `2024-11-05`
 > 文档定位：供 AI Agent、大模型客户端（Claude Desktop / Cursor / Cherry Studio / Dify / 自定义 Agent）与开发者快速接入、鉴权并精准调用 MediaGo 全部 **52 个 MCP 工具**。
 

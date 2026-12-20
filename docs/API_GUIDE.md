@@ -1,6 +1,6 @@
 # MediaGo HTTP API 客户端开发指南
 
-> 适用版本：**MediaGo v2.48.0**
+> 适用版本：**MediaGo v2.49.2**
 > 协议基准：HTTP/1.1 + JSON (UTF-8) + Server-Sent Events (SSE) + HLS/MPEG-TS
 > 文档定位：面向第三方独立客户端（iOS / Android / Desktop / TV / Web / CLI）的完整接口契约、请求体格式、响应结构与端到端调用指南。
 
@@ -17,11 +17,11 @@
 
 所有 API 错误均返回统一 JSON 对象：
 
-```json
+``json
 {
   "error": "用户名或密码错误"
 }
-```
+``
 
 | HTTP 状态码 | 含义 | 客户端推荐处理 |
 | :--- | :--- | :--- |
@@ -55,13 +55,13 @@ MediaGo 使用 **HttpOnly Cookie** 维持会话：
 
 在启动客户端或进入登录页前，先调用 `GET /api/access/login`（免登录白名单接口）：
 
-```bash
+``bash
 curl -s http://192.168.1.10:8080/api/access/login
-```
+``
 
 **响应示例（已登录）**：
 
-```json
+``json
 {
   "configured": true,
   "authenticated": true,
@@ -90,7 +90,7 @@ curl -s http://192.168.1.10:8080/api/access/login
     "licensed_features": ["normal_subscription_watch", "multi_user", "av_aggregate"]
   }
 }
-```
+``
 
 - 当 `configured: false` 时，服务端未设置访问密码，直接允许访问全部普通接口。
 - 当 `configured: true` 且 `authenticated: false` 时，客户端需引导用户登录；若 `multi_user: true` 显示“用户名 + 密码”输入框，若 `multi_user: false` 仅需输入“访问密码”。
@@ -103,33 +103,33 @@ curl -s http://192.168.1.10:8080/api/access/login
 
 **请求体 JSON（多用户模式）**：
 
-```json
+``json
 {
   "username": "admin",
   "password": "your_password_here"
 }
-```
+``
 
 **请求体 JSON（单密码模式，`username` 可省略或传空串）**：
 
-```json
+``json
 {
   "password": "your_access_password"
 }
-```
+``
 
 **curl 示例（保存 Cookie 到文件）**：
 
-```bash
+``bash
 curl -i -c cookies.txt \
   -X POST http://192.168.1.10:8080/api/access/login \
   -H "Content-Type: application/json" \
   -d '{"username":"admin","password":"your_password_here"}'
-```
+``
 
 **成功响应（`200 OK` + `Set-Cookie: mediago_access=...`）**：
 
-```json
+``json
 {
   "configured": true,
   "authenticated": true,
@@ -142,32 +142,32 @@ curl -i -c cookies.txt \
     "must_change_password": false
   }
 }
-```
+``
 
 **失败响应（`401 Unauthorized`）**：
 
-```json
+``json
 {
   "error": "用户名或密码错误"
 }
-```
+``
 
 ### 2.3 第三步：退出登录
 
 - **接口**：`POST /api/access/logout`
 - **请求体**：无需请求体。
 
-```bash
+``bash
 curl -b cookies.txt -c cookies.txt -X POST http://192.168.1.10:8080/api/access/logout
-```
+``
 
 **响应（`200 OK`，同时清除 `mediago_access` Cookie）**：
 
-```json
+``json
 {
   "authenticated": false
 }
-```
+``
 
 ### 2.4 页面密码锁与元数据默认来源设置
 
@@ -175,7 +175,7 @@ curl -b cookies.txt -c cookies.txt -X POST http://192.168.1.10:8080/api/access/l
 
 **响应示例**：
 
-```json
+``json
 {
   "settings_configured": false,
   "settings_sig": "",
@@ -187,30 +187,30 @@ curl -b cookies.txt -c cookies.txt -X POST http://192.168.1.10:8080/api/access/l
   "person_meta_provider": "douban",
   "adult_detail_meta_provider": "source"
 }
-```
+``
 
 > `detail_meta_provider`、`adult_detail_meta_provider` 可选值为 `douban` / `tmdb` / `source`；`person_meta_provider` 可选值为 `douban` / `tmdb`。
 
 - **校验页面锁密码**：`POST /api/access/lock`
 
-```json
+``json
 {
   "action": "verify",
   "scope": "av",
   "password": "my_lock_password"
 }
-```
+``
 
 - **更新页面锁配置（仅管理员）**：`POST` / `PUT` `/api/access/lock`
 
-```json
+``json
 {
   "action": "update",
   "settings_action": "keep",
   "av_action": "set",
   "av_password": "new_lock_password"
 }
-```
+``
 
 > `settings_action` 与 `av_action` 支持 `keep`（保持不变）、`set`（设置新密码）、`clear`（清除密码锁）。
 
@@ -227,24 +227,24 @@ curl -b cookies.txt -c cookies.txt -X POST http://192.168.1.10:8080/api/access/l
 
 - **接口**：`POST /api/users/me/password`
 
-```json
+``json
 {
   "old_password": "old_password",
   "new_password": "new_strong_password"
 }
-```
+``
 
 ### 3.2 多端播放与界面状态同步
 
 - **获取状态**：`GET /api/user/state`
 - **更新状态**：`POST /api/user/state`（合并或保存跳过片头/片尾 `skip_global`、`series_skip`、倍速 `series_speed`、主题配置等）
 
-```json
+``json
 {
   "skip_global": { "intro": 90, "outro": 120 },
   "series_speed": { "src_01::vod_123": 1.25 }
 }
-```
+``
 
 ### 3.3 用户管理（仅管理员）
 
@@ -273,15 +273,15 @@ curl -b cookies.txt -c cookies.txt -X POST http://192.168.1.10:8080/api/access/l
 
 **普通请求示例**：
 
-```bash
+``bash
 curl -b cookies.txt "http://192.168.1.10:8080/api/search?q=%E7%B9%81%E8%8A%B1"
-```
+``
 
 **SSE 流式请求示例**：
 
-```bash
+``bash
 curl -N -b cookies.txt "http://192.168.1.10:8080/api/search?q=%E7%B9%81%E8%8A%B1&stream=1"
-```
+``
 
 SSE 事件类型包括 `start`、`result`（每个数据源返回即推送）、`done`。
 
@@ -309,14 +309,14 @@ SSE 事件类型包括 `start`、`result`（每个数据源返回即推送）、
 4. **解析单集播放地址**：`GET /api/tvbox/player`
    - **严格参数白名单**：仅允许 `source`、`item`、`episode`、`refresh`（`refresh=1` 强制跳过缓存重新解析）。
 
-```bash
+``bash
 curl -b cookies.txt \
   "http://192.168.1.10:8080/api/tvbox/player?source=src_01&item=1024&episode=ep_01"
-```
+``
 
 **响应示例**：
 
-```json
+``json
 {
   "url": "/api/tvbox/media?u=aHR0cHM6Ly9...&k=...",
   "original_url": "https://cdn.example.com/vod/ep01/index.m3u8",
@@ -331,7 +331,7 @@ curl -b cookies.txt \
     }
   ]
 }
-```
+``
 
 > 推荐客户端优先使用服务端返回的代理地址 `url`（已自动处理 Referer/User-Agent 与 HLS 广告切片过滤），仅在直连调试时参考 `original_url`。
 
@@ -347,20 +347,24 @@ MediaGo 的核心亮点是将多条同片源聚合成单一抗卡顿 HLS 会话�
   - `primary_source`（可选）：主源 ID
   - `primary_item`（可选）：主源剧集 ID
   - `adult`（可选）：`1` 表示允许聚合 18+ 源
+  - `refresh`（可选）：`1` 表示跳过持久化缓存，强制重新扫描并触发后台全量补全
+  - `mode`（可选）：`full` 表示同步等待全量深度扫描完成（默认快返并在后台异步补全，通过 SSE `aggregate_match_update` 推送增量）
+- **响应新增元数据**：`match_key`、`cache_hit`、`complete`、`expanding`、`updated_at`
+- **手动触发追剧全量刷新**：`POST /api/tvbox/aggregate/match/refresh-followed`
 
-```bash
+``bash
 curl -b cookies.txt \
   "http://192.168.1.10:8080/api/tvbox/aggregate/match?q=%E7%B9%81%E8%8A%B1&primary_source=src_01&primary_item=1024"
-```
+``
 
 #### 步骤 2：探测并归类画质/片源版本
 
-- **接口**：`POST /api/tvbox/aggregate/versions`
+- **接口**：`POST /api/tvbox/aggregate/versions`（支持可选 `probe_mode: "fast" | "full" | "deep"`、`force_refresh`、`snapshot_only`、`preferred_source_ids`；默认优先 0ms 返回 SQLite 版本快照 `from_snapshot: true`，并随源治理自动裁剪与通过 SSE `aggregate_version_update` 推送更新）
 - **请求体限制**：最大 `1MB`，启用 `DisallowUnknownFields()`。
 
 **请求体 JSON**：
 
-```json
+``json
 {
   "sources": [
     { "s": "src_01", "i": "1024" },
@@ -374,13 +378,13 @@ curl -b cookies.txt \
   "title": "繁花",
   "include_adult": false
 }
-```
+``
 
 > 注意 `sources` 数组元素的键名是紧凑字段 `"s"`（`source_id`）与 `"i"`（`item_id`）。
 
 **响应示例**：
 
-```json
+``json
 {
   "versions": [
     {
@@ -403,21 +407,21 @@ curl -b cookies.txt \
   ],
   "unavailable": ["线路C"]
 }
-```
+``
 
 #### 步骤 3：启动聚合播放会话
 
 - **接口**：`POST /api/tvbox/aggregate/play/{version_id}`
 - **可选查询参数**：`?source={source_id}`（仅允许单源锁定，不可附加其他 Query 参数）
 
-```bash
+``bash
 curl -b cookies.txt -X POST \
   "http://192.168.1.10:8080/api/tvbox/aggregate/play/v_9f8e7d6c5b4a"
-```
+``
 
 **响应示例**：
 
-```json
+``json
 {
   "url": "/api/tvbox/aggregate/tok_abcdef123456/master.m3u8",
   "type": "hls",
@@ -427,7 +431,7 @@ curl -b cookies.txt -X POST \
   ],
   "probing": true
 }
-```
+``
 
 将 `url` 拼上 Base URL 后交给播放器（AVPlayer / ExoPlayer / hls.js / mpv）即可直接播放。
 
@@ -437,10 +441,10 @@ curl -b cookies.txt -X POST \
 
 - **接口**：`POST /api/tvbox/aggregate/stop/{token}`
 
-```bash
+``bash
 curl -b cookies.txt -X POST \
   "http://192.168.1.10:8080/api/tvbox/aggregate/stop/tok_abcdef123456"
-```
+``
 
 ## 6. 电视直播（Live TV）与 EPG 节目单
 
@@ -456,7 +460,7 @@ curl -b cookies.txt -X POST \
 
 **请求体 JSON**：
 
-```json
+``json
 {
   "source_id": "live_src_01",
   "url": "http://iptv.example.com/cctv1.m3u8",
@@ -471,7 +475,7 @@ curl -b cookies.txt -X POST \
   "previous_play_session_id": "",
   "previous_live_stream_id": ""
 }
-```
+``
 
 > 换台时传入上一次返回的 `previous_play_session_id` 和 `previous_live_stream_id`，服务端会自动原子关闭旧会话，避免连接泄漏。
 
@@ -504,7 +508,7 @@ curl -b cookies.txt -X POST \
 
 **请求体 JSON**：
 
-```json
+``json
 {
   "track": {
     "id": "qq:0039MnYb0qxYhV",
@@ -525,11 +529,11 @@ curl -b cookies.txt -X POST \
   "quality": "320k",
   "source_id": ""
 }
-```
+``
 
 **响应示例**：
 
-```json
+``json
 {
   "ok": true,
   "cached": false,
@@ -540,7 +544,7 @@ curl -b cookies.txt -X POST \
   "source_id": "music_src_01",
   "source_name": "默认音源"
 }
-```
+``
 
 ## 8. 观看历史、收藏与外部分享
 
@@ -553,7 +557,7 @@ curl -b cookies.txt -X POST \
 
 **请求体 JSON（`PlaybackHistoryEntry` 完整字段）**：
 
-```json
+``json
 {
   "id": "src_01::1024",
   "kind": "tvbox",
@@ -575,7 +579,7 @@ curl -b cookies.txt -X POST \
   "watch_delta": 15.0,
   "updated_at": "2026-12-14T12:30:00Z"
 }
-```
+``
 
 - **删除单条历史**：`DELETE /api/history?id={entry_id}`（不会清除用户累计观看时长）。
 
@@ -597,7 +601,7 @@ curl -b cookies.txt -X POST \
 1. **扫描设备**：`GET /api/dlna/devices`（传 `?refresh=1` 触发主动 SSDP 发现）。
 2. **推送播放**：`POST /api/dlna/play`（最大 `16KB`，启用 `DisallowUnknownFields()`）。
 
-```json
+``json
 {
   "device_id": "uuid:12345678-aaaa-bbbb-cccc-1234567890ab",
   "url": "http://192.168.1.10:8080/api/tvbox/media?u=...",
@@ -606,7 +610,7 @@ curl -b cookies.txt -X POST \
   "artist": "",
   "artwork": "http://192.168.1.10:8080/api/image?url=..."
 }
-```
+``
 
 3. **播控操作**：`POST /api/dlna/control`（暂停、继续、Seek、停止、调节音量）。
 
@@ -614,7 +618,7 @@ curl -b cookies.txt -X POST \
 
 - **推送媒体到接收端**：`POST /api/cast/push`（支持登录态 Cookie 或 `CAST_PUSH_TOKEN`）：
 
-```json
+``json
 {
   "url": "https://cdn.example.com/video.m3u8",
   "title": "演示视频",
@@ -624,22 +628,22 @@ curl -b cookies.txt -X POST \
     "Referer": "https://example.com/"
   }
 }
-```
+``
 
 - **遥控接收端**：`POST /api/cast/control`
 
-```json
+``json
 {
   "action": "seek",
   "position_sec": 120.5,
   "volume": 80,
   "muted": false
 }
-```
+``
 
 - **接收端上报播放状态**：`POST /api/cast/report`
 
-```json
+``json
 {
   "seq": 42,
   "transport_state": "PLAYING",
@@ -648,7 +652,7 @@ curl -b cookies.txt -X POST \
   "volume": 80,
   "muted": false
 }
-```
+``
 
 - **订阅实时投屏指令流**：`GET /api/cast/stream`（SSE）。
 
@@ -659,7 +663,7 @@ curl -b cookies.txt -X POST \
 
 **请求体 JSON**：
 
-```json
+``json
 {
   "message": "帮我推荐几部高分悬疑剧",
   "persona_name": "小媒",
@@ -671,11 +675,11 @@ curl -b cookies.txt -X POST \
     { "role": "assistant", "content": "你好！今天想看点什么？" }
   ]
 }
-```
+``
 
 **响应 JSON**：
 
-```json
+``json
 {
   "reply": "为你挑选了 3 部高分悬疑剧，可以直接点击卡片播放：",
   "pose": "happy",
@@ -697,18 +701,18 @@ curl -b cookies.txt -X POST \
   },
   "used_llm": true
 }
-```
+``
 
 - **文本转语音（TTS）**：`POST /api/concierge/tts`
 
-```json
+``json
 {
   "text": "为你找到这部高分悬疑剧",
   "voice": "zh-CN-XiaoxiaoNeural",
   "speed": 1.0,
   "pitch": 1.0
 }
-```
+``
 
 - **读取 / 保存外部 AI 与语音引擎配置（管理员）**：`GET / POST /api/concierge/config`
   - 返回 `llm`（含按厂商独立分桶存储的脱敏指纹 `api_key_masked` 与 `provider_keys: Record<provider, maskedKey>`，切换厂商不串用且绝不回传明文）、`tts` 当前生效配置、`presets` 预设列表与 `openai_oauth` 账号授权状态；自动按厂商协议路由：
@@ -780,7 +784,7 @@ curl -b cookies.txt -X POST \
 | 认证与安全 | `GET/POST /api/access/login`, `POST /api/access/logout`, `GET/POST/PUT/DELETE /api/access/lock`, `/api/users/*`, `/api/license/*` |
 | 搜索与榜单 | `GET /api/search`, `/api/douban`, `/api/douban/detail`, `/api/douban/person`, `/api/tmdb/*`, `/api/lists/*`, `GET /api/image` |
 | TVBox 点播 | `/api/tvbox/sources`, `/api/tvbox/catalog`, `/api/tvbox/detail`, `/api/tvbox/player`, `/api/tvbox/media/*`, `/api/tvbox/subscriptions/*`, `/api/tvbox/spiders/*` |
-| 多源聚合播放 | `GET /api/tvbox/aggregate/match`, `POST /api/tvbox/aggregate/versions`, `POST /api/tvbox/aggregate/play/{id}`, `POST /api/tvbox/aggregate/stop/{token}`, `/api/tvbox/aggregate/{token}/*` |
+| 多源聚合播放 | `GET /api/tvbox/aggregate/match`, `POST /api/tvbox/aggregate/match/refresh-followed`, `POST /api/tvbox/aggregate/versions`, `POST /api/tvbox/aggregate/play/{id}`, `POST /api/tvbox/aggregate/stop/{token}`, `/api/tvbox/aggregate/{token}/*` |
 | 电视直播 | `/api/tvbox/live/merged`, `POST /api/tvbox/live/PlaybackInfo`, `POST /api/tvbox/live/close`, `/api/tvbox/live/hls/*`, `/api/tvbox/live/epg`, `/api/tvbox/live-export` |
 | 数据源治理 | `GET/POST /api/tvbox/governance`, `/api/tvbox/governance/alerts`, `/api/tvbox/governance/health` |
 | 音乐与有声书 | `/api/music/*`（16 条）, `/api/audiobook/*`（10 条） |
@@ -853,17 +857,19 @@ curl -b cookies.txt -X POST \
 
 ## 离线预缓存与系统运维接口（v2.29.0 新增）
 
-- `GET /api/offline/tasks?status=`：获取服务端离线预缓存任务队列及磁盘配额统计（`total_bytes` / `max_bytes` / `ready_count` / `active_count`）。
-- `POST /api/offline/tasks`：创建或入队离线预缓存任务（支持 HLS 去广告解密固化与 MP4 Range 分块断点续传）。
+- `GET /api/offline/tasks?status=`：获取服务端离线预缓存任务队列及磁盘配额统计（含 `source_name`、`active_source_count`、`speed_bps` 实时来源与下载速度、`quality`、`quality_degraded`、`quality_note` 固定分辨率降级标记与 `total_bytes` / `max_bytes` / `ready_count` / `active_count`）。
+- `POST /api/offline/tasks`：创建或入队离线预缓存任务（支持 HLS 去广告解密固化、MP4 Range 分块断点续传，以及携带 `aggregate_spec` 启用多源聚合并发分片缓存）。
 - `POST /api/offline/tasks/{id}/pause` | `resume` | `pin`：暂停、继续或切换固定保护状态（`pinned=true` 免受 LRU 自动淘汰）。
 - `DELETE /api/offline/tasks/{id}`：取消任务并清理本地离线缓存目录。
+- `GET /api/offline/tasks/{id}/download`：将已缓存完成的任务无损封装导出为单个标准 `.mp4` 文件下载到客户端本地（HLS 自动调用内置 FFmpeg `-c copy` 无损封装并缓存复用，支持 Range 断点续传与 RFC 5987 中文文件名）。
 - `GET /api/offline/lookup?source_id=&item_id=&episode_id=&vod_key=`：查询指定剧集的离线缓存状态。
 - `GET /api/offline/play/{id}/playlist.m3u8` | `seg/{name}` | `media.mp4`：本地离线流播放入口（支持 Range 拖拽，返回 `X-Offline-Cache: HIT`）。
 - `GET /api/system/doctor`（管理员）：运行全站健康与依赖自检报告（SQLite WAL 完整性、磁盘剩余空间、FFmpeg/Python/Java/Chromium、DLNA 网络、离线缓存配额）。
 - `GET /api/system/backup`（管理员）：执行 WAL checkpoint 后导出包含 `mediago.db`、核心配置及 `manifest.json`（SHA256）的全站备份 ZIP。
 - `POST /api/system/backup/verify`（管理员）：上传备份 ZIP 校验 `manifest.json`、SHA256 与 SQLite 魔数头。
 - `POST /api/system/restore`（管理员）：校验通过后原子替换恢复全站核心数据（恢复前自动保存 `.pre-restore.bak`）。
-- `POST /api/offline/tasks/batch`：整季批量一键加入服务端离线预缓存队列（支持直链直入或后台自动解析 T3/T4 分集）。
+- `POST /api/offline/tasks/batch`：选集/整季批量加入服务端离线预缓存队列（支持直链直入、后台自动解析 T3/T4 分集，以及可选 `aggregate_sources` + `version_anchor` + `episode_line` 参数按选定版本执行多源并发分片缓存）。
+- `GET / POST / DELETE /api/user/media-detail-binding`：查询、保存或清除影片详情页持久化绑定（支持 `preferred_source_*` 固定播放源、`preferred_version` 固定聚合版本锚点与 `scope=source|meta|version` 分项解绑）。
 - `POST /api/system/doctor/alert-test`（管理员）：立即执行 Doctor 巡检并将报告强制推送至已配置的企微 / 飞书 Webhook。
 - `GET /api/system/tasks`（管理员）：查询统一后台任务管理器中的运行中与历史任务快照（支持 `?kind=&active=1`）。
 - `POST /api/system/tasks/cancel`（管理员）：按任务 ID 取消正在执行的受管后台任务（`{"id":"..."}`）。
