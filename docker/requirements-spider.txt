@@ -10,5 +10,5 @@ certifi==2026.11.20
 charset-normalizer==3.5.3
 idna==3.22
 urllib3==2.8.1
-soupsieve==4.1.5
+soupsieve==4.1.6
 typing-extensions==4.16.0
