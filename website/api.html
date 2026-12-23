@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediaGo · OpenAPI 3.1.0 Reference</title>
+<meta name="description" content="Interactive OpenAPI 3.1.0 reference for MediaGo HTTP API, powered by Scalar.">
+<link rel="icon" type="image/png" href="./logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #09090b;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.14);
+    --text: #f4f4f5;
+    --text-secondary: #a1a1aa;
+    --accent: #f5a623;
+    --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+    /* Scalar Dark Theme Alignment */
+    --scalar-background-1: #09090b;
+    --scalar-background-2: #111115;
+    --scalar-background-3: #17171c;
+    --scalar-background-accent: rgba(245, 166, 35, 0.14);
+    --scalar-color-1: #f4f4f5;
+    --scalar-color-2: #a1a1aa;
+    --scalar-color-3: #71717a;
+    --scalar-color-accent: #f5a623;
+    --scalar-border-color: rgba(255, 255, 255, 0.08);
+    --scalar-font: var(--font-sans);
+    --scalar-font-code: var(--font-mono);
+    --scalar-header-height: 62px;
+  }
+
+  * {
+    box-sizing: border-box;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+  }
+  *::-webkit-scrollbar { width: 6px; height: 6px; }
+  *::-webkit-scrollbar-track { background: transparent; }
+  *::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 999px; }
+  *::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.28); }
+  *::-webkit-scrollbar-corner { background: transparent; }
+
+  html { background: var(--bg); color: var(--text); color-scheme: dark; }
+  body {
+    margin: 0;
+    padding-top: 62px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+
+  .site-header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 62px;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 clamp(16px, 4vw, 44px);
+    background: rgba(9, 9, 11, 0.82);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 1.15rem;
+    letter-spacing: -0.03em;
+  }
+  .brand-mark {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #f5a623 0%, #d97706 100%);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 0 24px rgba(245, 166, 35, 0.35);
+  }
+  .brand-mark svg { width: 16px; height: 16px; fill: #09090b; }
+
+  .nav-center {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+  }
+  .view-tab {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    transition: color 160ms var(--ease), background-color 160ms var(--ease);
+    white-space: nowrap;
+  }
+  .view-tab:hover { color: var(--text); }
+  .view-tab.active { background: rgba(255, 255, 255, 0.1); color: var(--text); }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .nav-link {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    transition: color 160ms var(--ease);
+    white-space: nowrap;
+  }
+  .nav-link:hover { color: var(--text); }
+
+  @media (max-width: 720px) {
+    .nav-link { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="./index.html">
+    <span class="brand-mark">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+    </span>
+    <span>MediaGo</span>
+  </a>
+
+  <nav class="nav-center" aria-label="主导航">
+    <a class="view-tab" href="./index.html">产品官网</a>
+    <a class="view-tab active" href="./api.html">OpenAPI 3.1.0</a>
+  </nav>
+
+  <div class="nav-right">
+    <a class="nav-link" href="./openapi.yaml" download="mediago-openapi.yaml">openapi.yaml</a>
+    <a class="nav-link" href="https://github.com/Samuel-0-0/media-go" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</header>
+
+<div id="scalar-root"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference"></script>
+<script>
+  if (window.Scalar && typeof window.Scalar.createApiReference === 'function') {
+    window.Scalar.createApiReference('#scalar-root', {
+      url: './openapi.yaml',
+      darkMode: true,
+      forceDarkModeState: 'dark',
+      hideDarkModeToggle: true,
+      layout: 'modern',
+      theme: 'default',
+      defaultHttpClient: { targetKey: 'shell', clientKey: 'curl' },
+      metaData: {
+        title: 'MediaGo · OpenAPI 3.1.0 Reference',
+        description: 'Interactive OpenAPI 3.1.0 documentation for MediaGo HTTP API.'
+      }
+    });
+  } else {
+    document.getElementById('scalar-root').innerHTML =
+      '<div style="max-width:640px;margin:80px auto;padding:24px;text-align:center;color:#a1a1aa;">' +
+      '<p>无法加载 Scalar 渲染引擎，请检查网络连接或直接下载 <a href="./openapi.yaml" style="color:#f5a623;text-decoration:underline;">openapi.yaml</a>。</p></div>';
+  }
+</script>
+</body>
+</html>

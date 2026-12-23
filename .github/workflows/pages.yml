@@ -1,0 +1,53 @@
+name: Deploy GitHub Pages (Website & OpenAPI)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'website/**'
+      - 'docs/openapi.yaml'
+      - 'docs/screenshots/**'
+      - 'logo.png'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Assemble static site with OpenAPI 3.1.0 & screenshots
+        run: |
+          rm -rf _site
+          mkdir -p _site/screenshots
+          cp -r website/. _site/
+          cp docs/openapi.yaml _site/openapi.yaml
+          cp -r docs/screenshots/. _site/screenshots/
+          if [ -f logo.png ]; then cp logo.png _site/logo.png; fi
+          touch _site/.nojekyll
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

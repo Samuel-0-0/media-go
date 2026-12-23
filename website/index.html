@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediaGo · 把所有影音，收进你的私享空间</title>
+<meta name="description" content="MediaGo 自托管私享影音聚合平台：聚合影视、电视直播、动漫、音乐 MV、阅读、有声书与网盘私有库，内置 OpenAPI 3.1.0 与 60 个 AI MCP 工具。">
+<link rel="icon" type="image/png" href="./logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #09090b;
+    --bg-elevated: #111115;
+    --bg-surface: #17171c;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.14);
+    --text: #f4f4f5;
+    --text-secondary: #a1a1aa;
+    --text-muted: #71717a;
+    --accent: #f5a623;
+    --accent-soft: rgba(245, 166, 35, 0.12);
+    --accent-border: rgba(245, 166, 35, 0.35);
+    --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+  }
+  *::-webkit-scrollbar { width: 6px; height: 6px; }
+  *::-webkit-scrollbar-track { background: transparent; }
+  *::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 999px; }
+  *::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.28); }
+  *::-webkit-scrollbar-corner { background: transparent; }
+
+  html { scroll-behavior: smooth; background: var(--bg); color: var(--text); color-scheme: dark; }
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  button { font: inherit; color: inherit; }
+  a { color: inherit; text-decoration: none; }
+
+  /* Header */
+  .site-header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 62px;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 clamp(16px, 4vw, 44px);
+    background: rgba(9, 9, 11, 0.72);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 1.15rem;
+    letter-spacing: -0.03em;
+  }
+  .brand-mark {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #f5a623 0%, #d97706 100%);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 0 24px rgba(245, 166, 35, 0.35);
+  }
+  .brand-mark svg { width: 16px; height: 16px; fill: #09090b; }
+
+  .nav-center {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+  }
+  .view-tab {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    transition: color 160ms var(--ease), background-color 160ms var(--ease);
+    white-space: nowrap;
+  }
+  .view-tab:hover { color: var(--text); }
+  .view-tab.active {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text);
+  }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .nav-link {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    transition: color 160ms var(--ease);
+    white-space: nowrap;
+  }
+  .nav-link:hover { color: var(--text); }
+  .lang-btn {
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.03);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: border-color 160ms var(--ease), color 160ms var(--ease);
+  }
+  .lang-btn:hover { border-color: var(--border-strong); color: var(--text); }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    padding: 132px clamp(16px, 4vw, 48px) 64px;
+    text-align: center;
+    overflow: hidden;
+    background:
+      radial-gradient(60% 48% at 50% 0%, rgba(245, 166, 35, 0.18) 0%, rgba(245, 166, 35, 0.04) 42%, transparent 72%),
+      radial-gradient(45% 40% at 85% 15%, rgba(56, 189, 248, 0.08) 0%, transparent 70%),
+      var(--bg);
+  }
+  .hero-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 2;
+  }
+  .hero h1 {
+    font-size: clamp(2.8rem, 6.6vw, 5.2rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+    max-width: 16ch;
+    margin: 0 auto 20px;
+    background: linear-gradient(180deg, #ffffff 35%, #a1a1aa 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-sub {
+    font-size: 1.0625rem;
+    color: var(--text-secondary);
+    max-width: 54ch;
+    margin: 0 auto 30px;
+    line-height: 1.65;
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 42px;
+  }
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #09090b;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    border: 0;
+    cursor: pointer;
+    box-shadow: 0 8px 30px rgba(245, 166, 35, 0.25);
+    transition: transform 180ms var(--ease), background-color 180ms var(--ease);
+  }
+  .btn-primary:hover { transform: translateY(-1px); background: #fbbf24; }
+
+  /* Interactive Stage */
+  .stage-wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    border-radius: 20px;
+    padding: 8px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 100%);
+    box-shadow: 0 40px 100px rgba(0, 0, 0, 0.72);
+  }
+  .stage-frame {
+    border-radius: 14px;
+    overflow: hidden;
+    background: #09090b;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+  }
+  .stage-frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    object-position: top center;
+    transform: scale(1.012);
+    transition: opacity 220ms var(--ease);
+  }
+  .stage-tabs {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 20px;
+  }
+  .stage-tab {
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    background: transparent;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: color 160ms var(--ease), background-color 160ms var(--ease), border-color 160ms var(--ease);
+  }
+  .stage-tab:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+  .stage-tab.active {
+    color: var(--text);
+    background: rgba(255,255,255,0.07);
+    border-color: var(--border-strong);
+  }
+
+  /* Sections */
+  .section {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 96px clamp(16px, 4vw, 32px) 0;
+  }
+  .section h2 {
+    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    margin-bottom: 12px;
+  }
+  .section-lead {
+    color: var(--text-secondary);
+    font-size: 1rem;
+    max-width: 60ch;
+    margin-bottom: 40px;
+  }
+
+  /* Bento Grid */
+  .bento {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .bento-card {
+    background: linear-gradient(180deg, rgba(255,255,255,0.035) 0%, rgba(255,255,255,0.015) 100%);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    transition: border-color 200ms var(--ease), transform 200ms var(--ease);
+  }
+  .bento-card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+  .span-7 { grid-column: span 7; }
+  .span-5 { grid-column: span 5; }
+  .bento-card h3 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    margin-bottom: 8px;
+  }
+  .bento-card p {
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+    line-height: 1.65;
+  }
+  .domain-matrix {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .domain-item {
+    padding: 7px 12px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    font-size: 0.875rem;
+    color: var(--text);
+  }
+  .stat-row {
+    display: flex;
+    gap: 28px;
+    flex-wrap: wrap;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+  .stat-val {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+  }
+  .stat-label { font-size: 0.8125rem; color: var(--text-muted); }
+
+  /* API Teaser */
+  .api-teaser {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 28px;
+    align-items: center;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: clamp(24px, 4vw, 40px);
+  }
+  .code-window {
+    background: #0a0a0d;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .code-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+  }
+  .code-body {
+    padding: 16px 18px;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.65;
+    color: #d4d4d8;
+    overflow-x: auto;
+    white-space: pre;
+  }
+  .tok-k { color: #f5a623; }
+  .tok-s { color: #34d399; }
+  .tok-m { color: #60a5fa; }
+  .tok-c { color: #71717a; }
+
+  /* Deploy Panel */
+  .deploy-panel {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+  }
+  .deploy-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .deploy-tabs {
+    display: flex;
+    gap: 4px;
+    background: rgba(255,255,255,0.03);
+    padding: 4px;
+    border-radius: 10px;
+  }
+  .deploy-tab {
+    padding: 6px 12px;
+    border-radius: 7px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    transition: background-color 160ms var(--ease), color 160ms var(--ease);
+  }
+  .deploy-tab.active { background: rgba(255,255,255,0.1); color: var(--text); }
+  .copy-btn {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: rgba(255,255,255,0.04);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--text);
+    cursor: pointer;
+    transition: background-color 160ms var(--ease);
+  }
+  .copy-btn:hover { background: rgba(255,255,255,0.09); }
+
+  /* Footer */
+  .site-footer {
+    max-width: 1120px;
+    margin: 96px auto 0;
+    padding: 28px clamp(16px, 4vw, 32px) 48px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+  .site-footer a:hover { color: var(--text); }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(16px);
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: #1f1f26;
+    border: 1px solid var(--border-strong);
+    font-size: 0.875rem;
+    color: var(--text);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 180ms var(--ease), transform 180ms var(--ease);
+    z-index: 100;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 780px) {
+    .nav-link { display: none; }
+    .span-7, .span-5 { grid-column: span 12; }
+    .api-teaser { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="./index.html">
+    <span class="brand-mark">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+    </span>
+    <span>MediaGo</span>
+  </a>
+
+  <nav class="nav-center" aria-label="主导航">
+    <a class="view-tab active" href="./index.html" id="tabHome">产品官网</a>
+    <a class="view-tab" href="./api.html" id="tabApi">OpenAPI 3.1.0</a>
+  </nav>
+
+  <div class="nav-right">
+    <a class="nav-link" href="#features" id="navFeatures">核心能力</a>
+    <a class="nav-link" href="#deploy" id="navDeploy">快速部署</a>
+    <a class="nav-link" href="https://github.com/Samuel-0-0/media-go" target="_blank" rel="noopener noreferrer">GitHub</a>
+    <button type="button" class="lang-btn" id="langToggle">EN</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-inner">
+      <h1 id="heroTitle">把所有影音，收进你的私享空间</h1>
+      <p class="hero-sub" id="heroSub">影视、直播、动漫、音乐与网盘私有库一处聚合。开箱即用，全端接续，数据只留在你自己的设备上。</p>
+
+      <div class="hero-actions">
+        <a class="btn-primary" href="./api.html" id="heroExploreApi">浏览 OpenAPI 文档 →</a>
+      </div>
+
+      <div class="stage-wrap">
+        <div class="stage-frame">
+          <img id="stageImg" alt="MediaGo 界面预览" src="./screenshots/home.png">
+        </div>
+      </div>
+
+      <div class="stage-tabs" role="tablist" aria-label="界面预览切换">
+        <button type="button" class="stage-tab active" data-shot="home" id="shotHome">影院首页</button>
+        <button type="button" class="stage-tab" data-shot="detail" id="shotDetail">详情与整季缓存</button>
+        <button type="button" class="stage-tab" data-shot="sources" id="shotSources">全源多域治理</button>
+        <button type="button" class="stage-tab" data-shot="settings" id="shotSettings">主题与多端设置</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="features">
+    <h2 id="featTitle">为长期自托管打磨的每一处细节</h2>
+    <p class="section-lead" id="featLead">不再折腾分散的播放器、失效的源列表与繁琐的运维脚本。</p>
+
+    <div class="bento">
+      <article class="bento-card span-7">
+        <div>
+          <h3 id="b1Title">全源多域治理中心</h3>
+          <p id="b1Desc">订阅导入后自动按介质域建档，支持二维正交筛选、7 天 SQLite 源画像缓存、强制全量治理与广告水印自动降权。</p>
+        </div>
+        <div class="domain-matrix">
+          <span class="domain-item">影视 VOD</span>
+          <span class="domain-item">音乐与 MV</span>
+          <span class="domain-item">漫画与小说</span>
+          <span class="domain-item">网盘与 WebDAV</span>
+          <span class="domain-item">磁力聚合</span>
+          <span class="domain-item">有声书</span>
+          <span class="domain-item">电视直播 EPG</span>
+          <span class="domain-item">Emby / Jellyfin</span>
+        </div>
+      </article>
+
+      <article class="bento-card span-5">
+        <div>
+          <h3 id="b2Title">极简 Go 单二进制架构</h3>
+          <p id="b2Desc">基于 Go 1.26 与 SQLite WAL，内置前端与 OpenAPI 规范，六平台免依赖直跑。</p>
+        </div>
+        <div class="stat-row">
+          <div>
+            <div class="stat-val" id="liveVersion">v2.62.34</div>
+            <div class="stat-label" id="s1Label">当前版本</div>
+          </div>
+          <div>
+            <div class="stat-val">308</div>
+            <div class="stat-label" id="s2Label">OpenAPI 操作</div>
+          </div>
+          <div>
+            <div class="stat-val">60</div>
+            <div class="stat-label" id="s3Label">MCP 工具</div>
+          </div>
+          <div>
+            <div class="stat-val">8</div>
+            <div class="stat-label" id="s4Label">原生语言</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="bento-card span-5">
+        <div>
+          <h3 id="b3Title">离线预缓存与跨端接续</h3>
+          <p id="b3Desc">单集与整季一键缓存到本地，桌面、移动端 PWA、DLNA 投屏与特斯拉车机共享进度、倍速及跳过片头片尾配置。</p>
+        </div>
+      </article>
+
+      <article class="bento-card span-7">
+        <div>
+          <h3 id="b4Title">AI 放映官与原生 MCP 生态</h3>
+          <p id="b4Desc">支持 Live2D 骨骼角色陪聊挑片与语音控播，并暴露 60 个 MCP 工具，直接接入 Claude Desktop、Cursor 或 Cherry Studio。</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="api-teaser">
+      <div>
+        <h2 id="teaserTitle">机器可读的 OpenAPI 3.1.0 规范</h2>
+        <p class="section-lead" id="teaserDesc" style="margin-bottom: 24px;">所有 HTTP 接口与仓库里的 docs/openapi.yaml 自动同步校验。进入基于 Scalar 构建的三栏交互式门户，可按 12 大业务模块检索参数、切换实例地址并在线发起调试请求。</p>
+        <a class="btn-primary" href="./api.html" id="teaserOpenApi">进入 Scalar API 门户 →</a>
+      </div>
+      <div class="code-window">
+        <div class="code-head">
+          <span>GET /api/tvbox/governance</span>
+          <span>OpenAPI 3.1.0</span>
+        </div>
+        <div class="code-body"><span class="tok-m">curl</span> -sS <span class="tok-s">"http://localhost:8080/api/tvbox/governance?paged=1&amp;domain=music&amp;status=healthy"</span> \
+  -H <span class="tok-s">"Cookie: mediago_session=&lt;token&gt;"</span>
+
+<span class="tok-c">// Response 200 OK</span>
+{
+  <span class="tok-k">"total"</span>: 20,
+  <span class="tok-k">"domain_counts"</span>: {
+    <span class="tok-k">"vod"</span>: 9840, <span class="tok-k">"music"</span>: 20, <span class="tok-k">"reading"</span>: 14, <span class="tok-k">"cloud_drive"</span>: 8
+  }
+}</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="deploy">
+    <h2 id="deployTitle">几秒钟启动你的私有实例</h2>
+    <p class="section-lead" id="deployLead">官方镜像自动发布至 GHCR，同时支持 Linux、macOS 与 Windows 多架构二进制。</p>
+    <div class="deploy-panel">
+      <div class="deploy-bar">
+        <div class="deploy-tabs">
+          <button type="button" class="deploy-tab active" data-deploy="docker">Docker Compose</button>
+          <button type="button" class="deploy-tab" data-deploy="dockerrun">Docker Run</button>
+          <button type="button" class="deploy-tab" data-deploy="mcp" id="deployMcpTab">MCP 接入</button>
+        </div>
+        <button type="button" class="copy-btn" id="deployCopyBtn">复制命令</button>
+      </div>
+      <div class="code-body" id="deployCode"></div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <span>MediaGo · OpenAPI 3.1.0 &amp; MCP Ready</span>
+    <a href="https://github.com/Samuel-0-0/media-go" target="_blank" rel="noopener noreferrer">github.com/Samuel-0-0/media-go</a>
+  </footer>
+</main>
+
+<div class="toast" id="toast">已复制到剪贴板</div>
+
+<script>
+const SHOTS = {
+  home: './screenshots/home.png',
+  detail: './screenshots/detail.png',
+  sources: './screenshots/sources.png',
+  settings: './screenshots/settings.png'
+};
+
+const DEPLOY_SNIPPETS = {
+  docker: `curl -fsSL https://raw.githubusercontent.com/Samuel-0-0/media-go/main/docker-compose.yml -o docker-compose.yml\ndocker compose up -d\n\n# 升级到最新版本\ndocker compose pull && docker compose up -d`,
+  dockerrun: `docker run -d \\\n  --name media-go \\\n  --restart unless-stopped \\\n  -p 80:80 \\\n  -p 443:443 \\\n  -e TZ=Asia/Shanghai \\\n  -v $(pwd)/data:/data \\\n  ghcr.io/samuel-0-0/media-go:latest`,
+  mcp: `{\n  "mcpServers": {\n    "mediago": {\n      "url": "http://localhost:8080/api/mcp",\n      "headers": { "Authorization": "Bearer <YOUR_API_KEY>" }\n    }\n  }\n}`
+};
+
+const I18N = {
+  zh: {
+    tabHome: '产品官网',
+    tabApi: 'OpenAPI 3.1.0',
+    navFeatures: '核心能力',
+    navDeploy: '快速部署',
+    langBtn: 'EN',
+    deployMcpTab: 'MCP 接入',
+    heroTitle: '把所有影音，收进你的私享空间',
+    heroSub: '影视、直播、动漫、音乐与网盘私有库一处聚合。开箱即用，全端接续，数据只留在你自己的设备上。',
+    heroExploreApi: '浏览 OpenAPI 文档 →',
+    shotHome: '影院首页',
+    shotDetail: '详情与整季缓存',
+    shotSources: '全源多域治理',
+    shotSettings: '主题与多端设置',
+    featTitle: '为长期自托管打磨的每一处细节',
+    featLead: '不再折腾分散的播放器、失效的源列表与繁琐的运维脚本。',
+    b1Title: '全源多域治理中心',
+    b1Desc: '订阅导入后自动按介质域建档，支持二维正交筛选、7 天 SQLite 源画像缓存、强制全量治理与广告水印自动降权。',
+    b2Title: '极简 Go 单二进制架构',
+    b2Desc: '基于 Go 1.26 与 SQLite WAL，内置前端与 OpenAPI 规范，六平台免依赖直跑。',
+    b3Title: '离线预缓存与跨端接续',
+    b3Desc: '单集与整季一键缓存到本地，桌面、移动端 PWA、DLNA 投屏与特斯拉车机共享进度、倍速及跳过片头片尾配置。',
+    b4Title: 'AI 放映官与原生 MCP 生态',
+    b4Desc: '支持 Live2D 骨骼角色陪聊挑片与语音控播，并暴露 60 个 MCP 工具，直接接入 Claude Desktop、Cursor 或 Cherry Studio。',
+    s1Label: '当前版本', s2Label: 'OpenAPI 操作', s3Label: 'MCP 工具', s4Label: '原生语言',
+    teaserTitle: '机器可读的 OpenAPI 3.1.0 规范',
+    teaserDesc: '所有 HTTP 接口与仓库里的 docs/openapi.yaml 自动同步校验。进入基于 Scalar 构建的三栏交互式门户，可按 12 大业务模块检索参数、切换实例地址并在线发起调试请求。',
+    teaserOpenApi: '进入 Scalar API 门户 →',
+    deployTitle: '几秒钟启动你的私有实例',
+    deployLead: '官方镜像自动发布至 GHCR，同时支持 Linux、macOS 与 Windows 多架构二进制。',
+    copied: '已复制到剪贴板',
+    copyBtn: '复制命令'
+  },
+  en: {
+    tabHome: 'Overview',
+    tabApi: 'OpenAPI 3.1.0',
+    navFeatures: 'Capabilities',
+    navDeploy: 'Deploy',
+    langBtn: '中文',
+    deployMcpTab: 'MCP Setup',
+    heroTitle: 'All your media, in one private space',
+    heroSub: 'Movies, live TV, anime, music, and cloud drives unified in one place. Ready out of the box, synced across every screen, and kept strictly on your own hardware.',
+    heroExploreApi: 'Explore OpenAPI →',
+    shotHome: 'Cinema Home',
+    shotDetail: 'Detail & Season Cache',
+    shotSources: 'All Sources Hub',
+    shotSettings: 'Themes & Multi-device',
+    featTitle: 'Built for effortless long-term self-hosting',
+    featLead: 'Stop juggling fragmented players, broken feeds, and fragile maintenance scripts.',
+    b1Title: 'Multi-Domain Source Governance',
+    b1Desc: 'Auto-profile imported subscriptions with orthogonal domain × status filters, 7-day SQLite archive cache, force full governance, and watermark demotion.',
+    b2Title: 'Zero-Dependency Go Binary',
+    b2Desc: 'Powered by Go 1.26 and SQLite WAL with embedded SPA and OpenAPI spec across six OS/architecture targets.',
+    b3Title: 'Offline Caching & Sync',
+    b3Desc: 'One-click episode or full-season cache with synced playback progress, speed, and skip rules across desktop, mobile PWA, DLNA, and Tesla.',
+    b4Title: 'AI Concierge & Native MCP',
+    b4Desc: 'Optional Live2D companion with voice control plus 60 MCP tools ready for Claude Desktop, Cursor, and Cherry Studio.',
+    s1Label: 'Version', s2Label: 'API Operations', s3Label: 'MCP Tools', s4Label: 'Languages',
+    teaserTitle: 'Machine-readable OpenAPI 3.1.0',
+    teaserDesc: 'Automatically synced with docs/openapi.yaml in the repository. Open the Scalar-powered 3-column portal to browse 12 modules, switch servers, and test live endpoints.',
+    teaserOpenApi: 'Open Scalar API Portal →',
+    deployTitle: 'Launch your private instance in seconds',
+    deployLead: 'Multi-arch images published to GHCR alongside standalone binaries for Linux, macOS, and Windows.',
+    copied: 'Copied to clipboard',
+    copyBtn: 'Copy'
+  }
+};
+
+let lang = 'zh';
+let currentDeploy = 'docker';
+const $ = (id) => document.getElementById(id);
+
+function copyText(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+  const t = $('toast');
+  t.textContent = I18N[lang].copied;
+  t.classList.add('show');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+}
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); } catch (_) {}
+  ta.remove();
+}
+
+function applyLang() {
+  const dict = I18N[lang];
+  Object.keys(dict).forEach((k) => {
+    const el = $(k);
+    if (el) el.textContent = dict[k];
+  });
+  $('deployCopyBtn').textContent = dict.copyBtn;
+  $('langToggle').textContent = dict.langBtn;
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+}
+
+function renderShot(key) {
+  const img = $('stageImg');
+  img.style.opacity = '0.35';
+  img.src = SHOTS[key] || SHOTS.home;
+  requestAnimationFrame(() => { img.style.opacity = '1'; });
+  document.querySelectorAll('.stage-tab').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.shot === key);
+  });
+}
+
+function renderDeploy() {
+  $('deployCode').textContent = DEPLOY_SNIPPETS[currentDeploy];
+  document.querySelectorAll('.deploy-tab').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.deploy === currentDeploy);
+  });
+}
+
+$('deployCopyBtn').addEventListener('click', () => copyText(DEPLOY_SNIPPETS[currentDeploy]));
+$('langToggle').addEventListener('click', () => {
+  lang = lang === 'zh' ? 'en' : 'zh';
+  applyLang();
+});
+document.querySelectorAll('.stage-tab').forEach(btn => {
+  btn.addEventListener('click', () => renderShot(btn.dataset.shot));
+});
+document.querySelectorAll('.deploy-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    currentDeploy = btn.dataset.deploy;
+    renderDeploy();
+  });
+});
+
+// Auto-sync displayed version from published openapi.yaml when hosted on GitHub Pages
+fetch('./openapi.yaml')
+  .then(r => r.ok ? r.text() : '')
+  .then(text => {
+    const m = text.match(/^\s*version:\s*([0-9]+\.[0-9]+\.[0-9]+)/m);
+    if (m && m[1]) $('liveVersion').textContent = 'v' + m[1];
+  })
+  .catch(() => {});
+
+renderDeploy();
+applyLang();
+</script>
+</body>
+</html>

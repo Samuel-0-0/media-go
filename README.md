@@ -9,7 +9,7 @@
 *开箱即用 · 8 国语言 · 离线秒开 · 跨端同步 · 越用越懂你*
 
 <p>
-  <a href="https://github.com/Samuel-0-0/media-go/releases"><img src="https://img.shields.io/badge/Version-v2.51.1-f59e0b?style=for-the-badge" alt="Version" /></a>
+  <a href="https://github.com/Samuel-0-0/media-go/releases"><img src="https://img.shields.io/badge/Version-v2.62.36-f59e0b?style=for-the-badge" alt="Version" /></a>
   <a href="https://github.com/Samuel-0-0/media-go/pkgs/container/media-go"><img src="https://img.shields.io/badge/GHCR-amd64%20%7C%20arm64-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="GHCR Docker Image" /></a>
   <img src="https://img.shields.io/badge/i18n-8%20Languages-06b6d4?style=for-the-badge" alt="8 Languages" />
   <img src="https://img.shields.io/badge/多端适配-桌面%20%7C%20手机%20%7C%20PWA%20%7C%20车机-10b981?style=for-the-badge" alt="Multi-Device" />
@@ -65,16 +65,16 @@
 - **再次打开零感知秒开**：已缓存剧集下次播放自动直读本地内容，拖动进度条丝滑无卡顿，并可在「设置 → 离线缓存」统一管理容量上限与清理。
 
 ### 📺 电视直播与电子节目单
-- 支持导入 M3U / TXT 等常见直播源列表，一键测速优选最快频道线路。
+- 支持导入 M3U / TXT 直播源及 `live2vod` / 体育动态直播源，支持 TVBox 多仓（`storeHouse` / `urls`）可视化探测勾选导入与一键测速优选。
 - 完整支持节目单（EPG）展示，当前播什么、接下来播什么一目了然。
 
 ### 🌸 动漫追番 · 🎵 聚合音乐 · 🎧 有声书
 - **动漫追番**：季度新番目录、国漫追更、更新提醒通知，并支持服务端下载与本地管理。
-- **聚合音乐**：全网曲库检索、歌单收藏、全局悬浮迷你播放器，界面随专辑封面自动取色。
+- **聚合音乐 & 漫画小说阅读**：支持全网曲库与 TVBox 音乐/MV/DJ 订阅源检索播放、全局悬浮迷你播放器，并新增 `/reading` 漫画条漫与小说章节阅读专区。
 - **有声书**：章节清晰目录、定时关闭、倍速记忆与跨设备断点续听，睡前听书更惬意。
 
 ### ☁️ 网盘与私有片库 · 📚 我的片库
-- **网盘与私有媒体库统一管理**：支持夸克 / UC / 阿里云盘 / 115 / 百度网盘与 Emby / Jellyfin 私有服务器接入，并参与全站多源聚合匹配。
+- **全网盘搜索、站内解析与磁力推送**：支持夸克 / UC / 阿里云盘 / 115 / 百度 / 天翼全网盘聚合搜索与卡片原位目录解析、TVBox 顶层 `drives[]`（AList v3 / WebDAV）原生挂载、并发磁力聚合搜索与一键推送下载器，以及 Emby / Jellyfin 私有服务器接入。
 - **跨端进度与习惯同步**：收藏追剧、观看历史、每部剧专属的「跳过片头片尾」与倍速偏好自动云端同步。
 - **一键分享给好友**：支持为喜欢的剧集生成只读分享链接（可设访问口令），好友点开即看。
 
@@ -97,7 +97,7 @@
 - **观影数据分析**：直观统计你的累计观看时长、90 天活跃热力图、7×24 习惯矩阵、内容偏好分布与本地个性化推荐模型，支持多用户独立空间与管理员总览。
 - **可视化数据源中心**：订阅导入、10 阶段全量治理流水线、自动去重、定时健康巡检、水印源筛选一站搞定，失效源自动清理不再碍眼。
 - **系统体检与消息通知**：内置系统一键体检与定时巡检，发现磁盘不足、源异常等问题自动推送到企业微信或飞书；支持全量配置一键备份还原与版本在线热更新。
-- **原生 AI 工具接入 (MCP)**：内置 52 个 MCP 工具，可接入 Claude Desktop、Cursor、Cherry Studio 等 AI 客户端，用一句话让 AI 帮你搜片、查源状态或安排离线缓存。
+- **原生 AI 工具接入 (MCP)**：内置 **60 个 MCP 工具**（含全网盘搜索/解析、磁力搜索/推送、多仓探测与分域源查询），可接入 Claude Desktop、Cursor、Cherry Studio 等 AI 客户端，用一句话让 AI 帮你搜片、查源状态或安排离线缓存。
 
 ---
 
@@ -153,14 +153,20 @@ docker run -d \
 
 ## 📖 文档导航
 
+- 🐳 [Docker 部署与多架构构建](docs/Docker.md)
+- ⚙️ [环境变量与配置说明](docs/Configuration.md)
+- 🏗️ [项目架构与模块化指南](docs/Architecture.md)
 - 🤖 [AI 客户端 (MCP) 接入指南](docs/MCP_GUIDE.md)
+- 🌐 [官方宣传页与在线 OpenAPI 3.1.0 门户 (GitHub Pages)](https://samuel-0-0.github.io/media-go/)
 - 💻 [开发者文档与 API 指南](docs/API_GUIDE.md)
+- 🛠️ [本地开发与打包维护](docs/Development.md)
+- 🧪 [测试与质量门禁指南](docs/Testing.md)
 
 ---
 
 <div align="center">
 
-仓库地址：[github.com/Samuel-0-0/media-go](https://github.com/Samuel-0-0/media-go) · 当前版本：**v2.51.1**
+仓库地址：[github.com/Samuel-0-0/media-go](https://github.com/Samuel-0-0/media-go) · 当前版本：**v2.62.36**
 
 **如果 MediaGo 让你的日常观影更轻松省心，欢迎点一颗 ⭐ Star 支持！**
 
