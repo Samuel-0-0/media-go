@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out workflow and prebuilt binaries
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Prepare precompiled multi-architecture build context
         shell: bash
