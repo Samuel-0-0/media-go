@@ -76,14 +76,12 @@
     letter-spacing: -0.03em;
   }
   .brand-mark {
-    width: 28px; height: 28px;
+    width: 30px; height: 30px;
     border-radius: 8px;
-    background: linear-gradient(135deg, #f5a623 0%, #d97706 100%);
-    display: grid;
-    place-items: center;
-    box-shadow: 0 0 24px rgba(245, 166, 35, 0.35);
+    object-fit: contain;
+    display: block;
+    flex-shrink: 0;
   }
-  .brand-mark svg { width: 16px; height: 16px; fill: #09090b; }
 
   .nav-center {
     display: flex;
@@ -463,9 +461,7 @@
 
 <header class="site-header">
   <a class="brand" href="./index.html">
-    <span class="brand-mark">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-    </span>
+    <img class="brand-mark" src="./logo.png" alt="MediaGo Logo" width="30" height="30">
     <span>MediaGo</span>
   </a>
 
