@@ -413,6 +413,112 @@
   }
   .copy-btn:hover { background: rgba(255,255,255,0.09); }
 
+  /* License & Pricing */
+  .license-features {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .license-feat {
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.025);
+  }
+  .license-feat strong {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+  .license-feat span {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+  }
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .price-card {
+    background: linear-gradient(180deg, rgba(255,255,255,0.035) 0%, rgba(255,255,255,0.015) 100%);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .price-card.featured {
+    border-color: rgba(245, 166, 35, 0.55);
+    background: linear-gradient(180deg, rgba(245, 166, 35, 0.1) 0%, rgba(255,255,255,0.02) 100%);
+  }
+  .price-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .price-name {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .price-badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(245, 166, 35, 0.16);
+    color: var(--accent);
+    border: 1px solid rgba(245, 166, 35, 0.35);
+  }
+  .price-amount {
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--text);
+    line-height: 1.1;
+  }
+  .price-unit {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    margin-left: 4px;
+  }
+  .price-note {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+  .license-contact {
+    margin-top: 16px;
+    padding: 18px 24px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.025);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+  }
+  .license-contact code {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: rgba(245, 166, 35, 0.12);
+    border: 1px solid rgba(245, 166, 35, 0.3);
+    color: var(--accent);
+  }
+
   /* Footer */
   .site-footer {
     max-width: 1120px;
@@ -451,6 +557,7 @@
     .nav-link { display: none; }
     .span-7, .span-5 { grid-column: span 12; }
     .api-teaser { grid-template-columns: 1fr; }
+    .license-features, .pricing-grid { grid-template-columns: 1fr; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
@@ -473,6 +580,7 @@
   <div class="nav-right">
     <a class="nav-link" href="#features" id="navFeatures">核心能力</a>
     <a class="nav-link" href="#deploy" id="navDeploy">快速部署</a>
+    <a class="nav-link" href="#license" id="navLicense">授权码</a>
     <a class="nav-link" href="https://github.com/Samuel-0-0/media-go" target="_blank" rel="noopener noreferrer">GitHub</a>
     <button type="button" class="lang-btn" id="langToggle">EN</button>
   </div>
@@ -532,7 +640,7 @@
         </div>
         <div class="stat-row">
           <div>
-            <div class="stat-val" id="liveVersion">v2.62.34</div>
+            <div class="stat-val" id="liveVersion">v2.62.36</div>
             <div class="stat-label" id="s1Label">当前版本</div>
           </div>
           <div>
@@ -608,8 +716,87 @@
     </div>
   </section>
 
+  <section class="section" id="license">
+    <h2 id="licTitle">授权码与进阶功能</h2>
+    <p class="section-lead" id="licLead">普通订阅观看与音乐播放开箱免费可用；在系统设置中绑定 VIP 授权码即可解锁全场景进阶能力，数据依然完全留在你自己的设备上。</p>
+
+    <div class="bento">
+      <article class="bento-card span-5">
+        <div>
+          <h3 id="licBasicTitle">基础版（免费内置）</h3>
+          <p id="licBasicDesc">部署后无需激活即可长期使用核心观影与音乐能力，包含普通订阅观看、音乐播放、本地离线缓存、私有库接入与基础源管理。</p>
+        </div>
+      </article>
+
+      <article class="bento-card span-7">
+        <div>
+          <h3 id="licVipTitle">VIP 授权码用途（激活解锁）</h3>
+          <p id="licVipDesc">绑定授权码后即刻开启完整家庭影院与多端进阶体验：</p>
+        </div>
+        <div class="license-features">
+          <div class="license-feat">
+            <strong id="lf1Title">电视直播</strong>
+            <span id="lf1Desc">IPTV 频道与 EPG 节目单播放</span>
+          </div>
+          <div class="license-feat">
+            <strong id="lf2Title">动漫模块</strong>
+            <span id="lf2Desc">新番追更、番剧订阅与专属聚合</span>
+          </div>
+          <div class="license-feat">
+            <strong id="lf3Title">投屏接收</strong>
+            <span id="lf3Desc">局域网 DLNA 电视与大屏投屏联动</span>
+          </div>
+          <div class="license-feat">
+            <strong id="lf4Title">超级搜索</strong>
+            <span id="lf4Desc">全源并发聚合检索，一步直达资源</span>
+          </div>
+          <div class="license-feat">
+            <strong id="lf5Title">聚合播放</strong>
+            <span id="lf5Desc">同剧多线路合并、优选画质与无缝切源</span>
+          </div>
+          <div class="license-feat">
+            <strong id="lf6Title">特斯拉行车观影</strong>
+            <span id="lf6Desc">车机大屏 Canvas 专属流媒体模式</span>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <div class="pricing-grid">
+      <div class="price-card">
+        <div class="price-head">
+          <span class="price-name" id="p1Name">VIP 包月</span>
+        </div>
+        <div class="price-amount">¥5.9<span class="price-unit" id="p1Unit">/ 月</span></div>
+        <div class="price-note" id="p1Note">灵活按月体验全功能</div>
+      </div>
+
+      <div class="price-card">
+        <div class="price-head">
+          <span class="price-name" id="p2Name">VIP 包年</span>
+        </div>
+        <div class="price-amount">¥59<span class="price-unit" id="p2Unit">/ 年</span></div>
+        <div class="price-note" id="p2Note">适合长期自托管家庭使用</div>
+      </div>
+
+      <div class="price-card featured">
+        <div class="price-head">
+          <span class="price-name" id="p3Name">VIP 5 年</span>
+          <span class="price-badge" id="p3Badge">超值推荐</span>
+        </div>
+        <div class="price-amount">¥99<span class="price-unit" id="p3Unit">/ 5 年</span></div>
+        <div class="price-note" id="p3Note">一次开通，省心长用</div>
+      </div>
+    </div>
+
+    <div class="license-contact">
+      <span id="licContactPrefix">如果需要购买授权码，请联系</span>
+      <code>imhsaw#gmail.com</code>
+    </div>
+  </section>
+
   <footer class="site-footer">
-    <span>MediaGo · OpenAPI 3.1.0 &amp; MCP Ready</span>
+    <span>MediaGo · OpenAPI 3.1.0 &amp; MCP Ready · VIP 授权联系 imhsaw#gmail.com</span>
     <a href="https://github.com/Samuel-0-0/media-go" target="_blank" rel="noopener noreferrer">github.com/Samuel-0-0/media-go</a>
   </footer>
 </main>
@@ -662,7 +849,37 @@ const I18N = {
     deployTitle: '几秒钟启动你的私有实例',
     deployLead: '官方镜像自动发布至 GHCR，同时支持 Linux、macOS 与 Windows 多架构二进制。',
     copied: '已复制到剪贴板',
-    copyBtn: '复制命令'
+    copyBtn: '复制命令',
+    navLicense: '授权码',
+    licTitle: '授权码与进阶功能',
+    licLead: '普通订阅观看与音乐播放开箱免费可用；在系统设置中绑定 VIP 授权码即可解锁全场景进阶能力，数据依然完全留在你自己的设备上。',
+    licBasicTitle: '基础版（免费内置）',
+    licBasicDesc: '部署后无需激活即可长期使用核心观影与音乐能力，包含普通订阅观看、音乐播放、本地离线缓存、私有库接入与基础源管理。',
+    licVipTitle: 'VIP 授权码用途（激活解锁）',
+    licVipDesc: '绑定授权码后即刻开启完整家庭影院与多端进阶体验：',
+    lf1Title: '电视直播',
+    lf1Desc: 'IPTV 频道与 EPG 节目单播放',
+    lf2Title: '动漫模块',
+    lf2Desc: '新番追更、番剧订阅与专属聚合',
+    lf3Title: '投屏接收',
+    lf3Desc: '局域网 DLNA 电视与大屏投屏联动',
+    lf4Title: '超级搜索',
+    lf4Desc: '全源并发聚合检索，一步直达资源',
+    lf5Title: '聚合播放',
+    lf5Desc: '同剧多线路合并、优选画质与无缝切源',
+    lf6Title: '特斯拉行车观影',
+    lf6Desc: '车机大屏 Canvas 专属流媒体模式',
+    p1Name: 'VIP 包月',
+    p1Unit: '/ 月',
+    p1Note: '灵活按月体验全功能',
+    p2Name: 'VIP 包年',
+    p2Unit: '/ 年',
+    p2Note: '适合长期自托管家庭使用',
+    p3Name: 'VIP 5 年',
+    p3Badge: '超值推荐',
+    p3Unit: '/ 5 年',
+    p3Note: '一次开通，省心长用',
+    licContactPrefix: '如果需要购买授权码，请联系'
   },
   en: {
     tabHome: 'Overview',
@@ -695,7 +912,37 @@ const I18N = {
     deployTitle: 'Launch your private instance in seconds',
     deployLead: 'Multi-arch images published to GHCR alongside standalone binaries for Linux, macOS, and Windows.',
     copied: 'Copied to clipboard',
-    copyBtn: 'Copy'
+    copyBtn: 'Copy',
+    navLicense: 'License',
+    licTitle: 'VIP License & Advanced Capabilities',
+    licLead: 'Standard streaming and music playback are free out of the box. Activate a VIP license key in Settings to unlock advanced modules—still 100% self-hosted on your own hardware.',
+    licBasicTitle: 'Basic (Built-in & Free)',
+    licBasicDesc: 'Ready right after deployment with standard subscription streaming, music playback, offline caching, private media libraries, and core source management.',
+    licVipTitle: 'What a VIP License Key Unlocks',
+    licVipDesc: 'Activate a key to unlock the complete multi-device home theater suite:',
+    lf1Title: 'Live TV',
+    lf1Desc: 'IPTV channels with EPG program guides',
+    lf2Title: 'Anime Module',
+    lf2Desc: 'Seasonal anime tracking and dedicated feeds',
+    lf3Title: 'DLNA Cast',
+    lf3Desc: 'LAN casting to TVs and external screens',
+    lf4Title: 'Super Search',
+    lf4Desc: 'Concurrent multi-source aggregated search',
+    lf5Title: 'Multi-Source Playback',
+    lf5Desc: 'Merged mirrors, quality ranking & instant switching',
+    lf6Title: 'Tesla In-Car Mode',
+    lf6Desc: 'Dedicated Canvas streaming for Tesla displays',
+    p1Name: 'VIP Monthly',
+    p1Unit: '/ mo',
+    p1Note: 'Flexible monthly access to all VIP features',
+    p2Name: 'VIP Yearly',
+    p2Unit: '/ yr',
+    p2Note: 'Built for everyday self-hosted home theaters',
+    p3Name: 'VIP 5-Year',
+    p3Badge: 'Best Value',
+    p3Unit: '/ 5 yrs',
+    p3Note: 'One-time activation for long-term peace of mind',
+    licContactPrefix: 'To purchase a VIP license key, please contact'
   }
 };
 

@@ -4,9 +4,9 @@
 
 # MediaGo
 
-**把全家的影视、直播、动漫、音乐、有声书与网盘，装进一个私享影音空间**
+**把所有影音，收进你的私享空间**
 
-*开箱即用 · 8 国语言 · 离线秒开 · 跨端同步 · 越用越懂你*
+*影视、直播、动漫、音乐与网盘私有库一处聚合。开箱即用，全端接续，数据只留在你自己的设备上。*
 
 <p>
   <a href="https://github.com/Samuel-0-0/media-go/releases"><img src="https://img.shields.io/badge/Version-v2.62.36-f59e0b?style=for-the-badge" alt="Version" /></a>
@@ -153,14 +153,23 @@ docker run -d \
 
 ## 📖 文档导航
 
-- 🐳 [Docker 部署与多架构构建](docs/Docker.md)
-- ⚙️ [环境变量与配置说明](docs/Configuration.md)
-- 🏗️ [项目架构与模块化指南](docs/Architecture.md)
 - 🤖 [AI 客户端 (MCP) 接入指南](docs/MCP_GUIDE.md)
 - 🌐 [官方宣传页与在线 OpenAPI 3.1.0 门户 (GitHub Pages)](https://samuel-0-0.github.io/media-go/)
 - 💻 [开发者文档与 API 指南](docs/API_GUIDE.md)
-- 🛠️ [本地开发与打包维护](docs/Development.md)
-- 🧪 [测试与质量门禁指南](docs/Testing.md)
+
+---
+
+## 🔑 授权码说明
+
+MediaGo 默认提供免费基础能力（普通订阅观看、音乐播放等），开箱即可使用；绑定 **VIP 授权码** 后可解锁进阶模块（电视直播、动漫模块、投屏接收、超级搜索、聚合播放、特斯拉行车观影等）。
+
+| 授权方案 | 价格 | 说明 |
+| :--- | :--- | :--- |
+| **VIP 包月** | **¥5.9 / 月** | 灵活按月体验全功能 |
+| **VIP 包年** | **¥59 / 年** | 适合长期自托管家庭使用 |
+| **VIP 5 年** | **¥99 / 5年** | 一次开通，省心长用 |
+
+如果需要购买授权码，请联系 `imhsaw#gmail.com`。
 
 ---
 
