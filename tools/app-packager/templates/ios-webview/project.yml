@@ -1,0 +1,24 @@
+name: {{IOS_TARGET_NAME}}
+options:
+  bundleIdPrefix: {{APP_ID}}
+  deploymentTarget:
+    iOS: "15.0"
+targets:
+  {{IOS_TARGET_NAME}}:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+      - path: Assets.xcassets
+    settings:
+      base:
+        PRODUCT_NAME: "{{APP_NAME_JSON}}"
+        PRODUCT_BUNDLE_IDENTIFIER: "{{APP_ID}}"
+        MARKETING_VERSION: "{{APP_VERSION}}"
+        CURRENT_PROJECT_VERSION: "{{IOS_BUILD_NUMBER}}"
+        INFOPLIST_FILE: Sources/Info.plist
+        SWIFT_VERSION: "5.9"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
