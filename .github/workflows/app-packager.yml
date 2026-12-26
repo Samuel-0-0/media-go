@@ -164,7 +164,7 @@ jobs:
 
       - name: Build Windows installers (NSIS & MSI)
         working-directory: _packager_work/desktop-tauri
-        run: tauri build --bundles nsis,msi
+        run: tauri build --bundles nsis --bundles msi
 
       - name: Upload Windows artifacts
         uses: actions/upload-artifact@v4
@@ -265,7 +265,9 @@ jobs:
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4

@@ -80,6 +80,25 @@ def detect_git_branch() -> str:
         return "main"
 
 
+class _StripAuthRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Strip GitHub Authorization header when redirected to external storage hosts (e.g. Azure Blob)."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        new_req = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if new_req is None:
+            return None
+        old_host = (urllib.parse.urlparse(req.full_url).hostname or "").lower()
+        new_host = (urllib.parse.urlparse(newurl).hostname or "").lower()
+        if old_host != new_host:
+            for hdr in ("Authorization", "authorization"):
+                new_req.remove_header(hdr)
+                new_req.unredirected_hdrs.pop(hdr, None)
+        return new_req
+
+
+_GITHUB_OPENER = urllib.request.build_opener(_StripAuthRedirectHandler())
+
+
 def github_request(
     method: str,
     url: str,
@@ -98,7 +117,7 @@ def github_request(
         headers["Content-Type"] = "application/json"
     req = urllib.request.Request(url, data=data, headers=headers, method=method)
     try:
-        with urllib.request.urlopen(req, timeout=60) as resp:
+        with _GITHUB_OPENER.open(req, timeout=120) as resp:
             return resp.status, resp.read(), dict(resp.headers)
     except urllib.error.HTTPError as exc:
         body = exc.read().decode("utf-8", errors="replace")

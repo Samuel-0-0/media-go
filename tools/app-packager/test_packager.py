@@ -84,7 +84,7 @@ class AppPackagerTests(unittest.TestCase):
             tauri_conf = json.loads((work_dir / "desktop-tauri/src-tauri/tauri.conf.json").read_text(encoding="utf-8"))
             self.assertEqual(tauri_conf["productName"], "My MediaGo")
             self.assertEqual(tauri_conf["identifier"], "com.custom.mediago")
-            self.assertIn("--ignore-certificate-errors", tauri_conf["app"]["windows"][0]["additionalBrowserArguments"])
+            self.assertIn("--ignore-certificate-errors", tauri_conf["app"]["windows"][0]["additionalBrowserArgs"])
             self.assertTrue((work_dir / "desktop-tauri/src-tauri/icons/icon.ico").is_file())
             self.assertTrue((work_dir / "desktop-tauri/src-tauri/icons/icon.icns").is_file())
 
@@ -142,6 +142,38 @@ class AppPackagerTests(unittest.TestCase):
         self.assertEqual(res.returncode, 0, res.stderr)
         self.assertIn("https://192.168.88.27", res.stdout)
         self.assertIn("windows,android,macos,ios", res.stdout)
+
+
+
+    def test_repo_slug_normalization(self) -> None:
+        self.assertEqual(pack.normalize_repo_slug("Samuel-0-0/media-go"), "Samuel-0-0/media-go")
+        self.assertEqual(pack.normalize_repo_slug("https://github.com/Samuel-0-0/media-go"), "Samuel-0-0/media-go")
+        self.assertEqual(pack.normalize_repo_slug("https://github.com/Samuel-0-0/media-go.git/"), "Samuel-0-0/media-go")
+        self.assertEqual(pack.normalize_repo_slug("git@github.com:Samuel-0-0/media-go.git"), "Samuel-0-0/media-go")
+        with self.assertRaises(ValueError):
+            pack.normalize_repo_slug("not-a-valid-repo")
+
+
+
+    def test_cross_host_redirect_strips_authorization_header(self) -> None:
+        import urllib.request
+
+        handler = pack._StripAuthRedirectHandler()
+        orig = urllib.request.Request(
+            "https://api.github.com/repos/demo/media-go/actions/artifacts/1/zip",
+            headers={"Authorization": "Bearer secret-token", "User-Agent": "test"},
+        )
+        redirected = handler.redirect_request(
+            orig,
+            None,
+            302,
+            "Found",
+            {},
+            "https://pipelinesghubeus1.actions.githubusercontent.com/blob?sig=abc",
+        )
+        self.assertIsNotNone(redirected)
+        self.assertIsNone(redirected.get_header("Authorization"))
+        self.assertNotIn("Authorization", redirected.unredirected_hdrs)
 
 
 if __name__ == "__main__":

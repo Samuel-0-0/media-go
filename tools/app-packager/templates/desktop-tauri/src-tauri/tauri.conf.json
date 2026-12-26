@@ -18,7 +18,7 @@
         "minHeight": {{WINDOW_MIN_HEIGHT}},
         "resizable": {{WINDOW_RESIZABLE_BOOL}},
         "fullscreen": {{WINDOW_FULLSCREEN_BOOL}},
-        "additionalBrowserArguments": "{{WEBVIEW2_BROWSER_ARGS_JSON}}"
+        "additionalBrowserArgs": "{{WEBVIEW2_BROWSER_ARGS_JSON}}"
       }
     ],
     "security": {
