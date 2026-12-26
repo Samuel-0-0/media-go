@@ -127,6 +127,9 @@ curl -s -X POST "http://127.0.0.1:8080/api/tvbox/subscriptions/inspect-multirepo
 | `/api/canvas/audio` | `GET` | canvas Audio Stream (/api/canvas/audio) |
 | `/api/canvas/config` | `GET` | canvas Config (/api/canvas/config) |
 | `/api/canvas/video` | `GET` | canvas Video Stream (/api/canvas/video) |
+| `/api/music/albums/detail` | `GET` | music Album Detail (/api/music/albums/detail) |
+| `/api/music/artists` | `GET` | music Artists (/api/music/artists) |
+| `/api/music/artists/detail` | `GET` | music Artist Detail (/api/music/artists/detail) |
 | `/api/music/charts` | `GET` | music Charts (/api/music/charts) |
 | `/api/music/library` | `GET/POST` | music Library (/api/music/library) |
 | `/api/music/lyric` | `GET` | music Lyric (/api/music/lyric) |
@@ -182,9 +185,10 @@ curl -s -X POST "http://127.0.0.1:8080/api/tvbox/subscriptions/inspect-multirepo
 | `/api/bangumi` | `GET` | bangumi (/api/bangumi) |
 | `/api/bangumi/bindings` | `GET/POST/DELETE` | bangumi Bindings (/api/bangumi/bindings) |
 | `/api/crawl` | `POST` | crawl (/api/crawl) |
+| `/api/mikan/auto-match` | `POST` | mikan Auto Match (/api/mikan/auto-match) |
 | `/api/mikan/bindings` | `GET/POST/DELETE` | mikan Bindings (/api/mikan/bindings) |
 | `/api/mikan/candidates` | `GET` | mikan Candidates (/api/mikan/candidates) |
-| `/api/mikan/filters` | `GET, POST` | mikan Filters (/api/mikan/filters) |
+| `/api/mikan/filters` | `GET, POST` | 按番剧读写 Mikan 独立过滤规则（`anime_id` + `subgroup` / `keywords` / `exclude_keywords`），保存后自动重筛 RSS |
 | `/api/mikan/items` | `GET/POST` | mikan Items (/api/mikan/items) |
 | `/api/mikan/refresh` | `POST` | mikan Refresh (/api/mikan/refresh) |
 | `/api/seasons/` | `GET` | season (/api/seasons/) |
@@ -206,18 +210,23 @@ curl -s -X POST "http://127.0.0.1:8080/api/tvbox/subscriptions/inspect-multirepo
 | `/api/mediaserver/subtitle/` | `GET` | media Server Subtitle Proxy (/api/mediaserver/subtitle/) |
 | `/api/mediaserver/test` | `POST` | media Server Test (/api/mediaserver/test) |
 
-### 3.8 AI 管家（LLM / TTS / Live2D）（22 条）
+### 3.8 AI 管家（LLM / TTS / Canvas 2D 伴侣皮肤、长期记忆与实时多模态）（23 条）
 
 | 路径 | 方法 | 说明 |
 | :--- | :--- | :--- |
-| `/api/concierge/chat` | `POST` | concierge Chat (/api/concierge/chat) |
+| `/api/concierge/chat` | `POST` | concierge Chat (/api/concierge/chat，支持 `media_context`、`screen_frame` 视觉抽帧与 `watch_along` 陪看模式) |
+- `POST /api/concierge/dance-choreography`：AI 增强音乐伴舞编排接口（按歌曲名+歌手分析曲风与情绪，基于白名单动作库返回顺序舞谱 JSON，服务端持久化缓存；传 `{"action":"clear"}` 清空缓存）。
+- `POST /api/concierge/generate-motion`：AI 文字造动作接口（根据自然语言描述生成经过角度限幅与校验的 VRM 1.0 骨骼关键帧 Motion Spec JSON，前端实时编译为标准 `.vrma` 试演、下载或上传保存）。
+- `POST /api/concierge/mascot/rename`：重命名本地已导入的 3D VRM 模型（管理员权限，传 `{"id":"...","name":"新名称"}`）。
 | `/api/concierge/config` | `GET/POST` | concierge Config (/api/concierge/config) |
-| `/api/concierge/live2d/builtin-status` | `GET` | concierge Live2 DBuiltin Status (/api/concierge/live2d/builtin-status) |
-| `/api/concierge/live2d/builtin/` | `GET` | concierge Live2 DBuiltin (/api/concierge/live2d/builtin/) |
-| `/api/concierge/live2d/delete` | `POST` | concierge Live2 DDelete (/api/concierge/live2d/delete) |
-| `/api/concierge/live2d/files/` | `GET` | concierge Live2 DFiles (/api/concierge/live2d/files/) |
-| `/api/concierge/live2d/models` | `GET` | concierge Live2 DList (/api/concierge/live2d/models) |
-| `/api/concierge/live2d/upload` | `POST` | concierge Live2 DUpload (/api/concierge/live2d/upload) |
+| `/api/concierge/live/config` | `GET` | concierge Live Multimodal Config (/api/concierge/live/config，查询 Gemini Live / OpenAI Realtime 全双工会话能力) |
+| `/api/concierge/mascot/builtin/` | `GET` | 读取内置开源 3D VRM 伴侣角色模型（双马尾琉璃 `AvatarSample_B.vrm`）（优先本地 `mascot-models/` 或 `/data/mascot-models/`，缺失时自动经镜像拉取并持久化缓存至 `/data/mascot-models/`） |
+| `/api/concierge/mascot/delete` | `POST` | concierge Mascot Skin Delete (/api/concierge/mascot/delete) |
+| `/api/concierge/mascot/files/` | `GET` | concierge Mascot Skin Files (/api/concierge/mascot/files/) |
+| `/api/concierge/mascot/skins` | `GET` | 列出已上传的自定义 3D 伴侣模型与动作（含 kind: vrm/vrma/zip 与访问路径） |
+| `/api/concierge/mascot/upload` | `POST` | 上传自定义 3D 伴侣角色 (.vrm)、舞蹈动作 (.vrma) 或模型压缩包 (.zip)，上限 40MB，校验 GLB 魔数 |
+| `/api/concierge/memories` | `GET/POST` | concierge Memories List/Save (/api/concierge/memories) |
+| `/api/concierge/memories/delete` | `POST` | concierge Memories Delete (/api/concierge/memories/delete) |
 | `/api/concierge/models` | `POST` | concierge List Models (/api/concierge/models) |
 | `/api/concierge/openai-oauth/complete` | `POST` | concierge Open AIOAuth Complete (/api/concierge/openai-oauth/complete) |
 | `/api/concierge/openai-oauth/logout` | `POST` | concierge Open AIOAuth Logout (/api/concierge/openai-oauth/logout) |
@@ -375,3 +384,14 @@ curl -s -X POST "http://127.0.0.1:8080/api/tvbox/subscriptions/inspect-multirepo
 | `/iptv.m3u` | `GET` | tvbox Live Playlist Export (/iptv.m3u) |
 | `/iptv.txt` | `GET` | tvbox Live Playlist Export (/iptv.txt) |
 | `/share/` | `GET` | share Page (/share/) |
+
+### 多渠道通知中心与追番自动下载（v2.62.55+）
+
+- `GET /api/notifications/config`（管理员）：获取多渠道通知中心配置（密钥字段已脱敏）、兼容旧版 Webhook 列表、分模块事件与内容策略及最近 50 条投递日志。
+- `PUT /api/notifications/config`（管理员、同源）：保存多渠道通知配置并热生效。支持 `wecom_bot`、`wecom_app`、`telegram`、`bark`、`dingtalk`、`feishu`、`custom_webhook` 7 类渠道，以及 `anime`、`upcoming`、`governance`、`doctor`、`offline_cache` 5 大模块的独立事件开关、目标渠道路由与内容要素开关（`include_detail` / `include_image` / `include_link` / `include_fields` / `title_prefix` / `custom_template`）。（其中 `modules.doctor` 支持 `doctor_interval_hours` 巡检间隔 1–168 小时与 `doctor_alert_level` 告警级别 `warn`/`error`）
+- `POST /api/notifications/test`（管理员、同源）：向指定 `channel_id` 或临时传入的 `channel` 配置发送测试通知并记录日志。
+- `GET /api/notifications/logs` / `DELETE /api/notifications/logs`（管理员）：查询或清空最近 50 条通知投递日志。
+- `POST /api/mikan/filters` & `POST /api/subscriptions`：新增可选布尔字段 `auto_download`，开启后当 Mikan RSS 检测到符合规则的新种子时将自动推送至已配置的 qBittorrent / Transmission 下载器，并触发 `anime.download_pushed` 结果通知。
+
+- `GET /api/music/artists` & `GET /api/music/artists/detail`（v2.62.59+）：默认 `source=all` 自动并发聚合网易云（`wy`）与 QQ 音乐（`tx`）歌手并按归一化简繁名去重（附带 `alt_ids`），歌手详情同步合并双平台热门歌曲（挂载 `alternatives` 支持行内切源）与专辑列表；仍兼容显式传 `source=wy` 或 `source=tx`。
+- `GET /api/music/search?source=all`（v2.62.56+）：全平台聚合搜歌自动按规范化歌名（保留版本词、清洗影视推广副标题）+ 归一化排序歌手 + 15 秒时长差保护合并跨源同一曲目，按平台优先级与元数据完整度返回主源，其余匹配源挂在 `alternatives` 数组中供前端行内切换。

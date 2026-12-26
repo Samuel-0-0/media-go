@@ -1,9 +1,9 @@
 # MediaGo MCP 接口接入与 AI 工具使用指南
 
-> 适用版本：**MediaGo v2.62.1**
+> 适用版本：**MediaGo v2.62.57**
 > 协议基准：Model Context Protocol（JSON-RPC 2.0，Protocol `2024-11-05`）
 > 服务端点：`GET / POST /api/mcp`
-> 工具总数：**60 个**（覆盖运行时诊断、数据源治理、全网盘搜索/解析、磁力搜索/推送、多仓探测、分域源查询、挂载盘浏览、用户偏好/推荐、有声书/直播/音乐/下载、离线缓存与系统运维）
+> 工具总数：**68 个**（覆盖运行时诊断、数据源治理、全网盘搜索/解析、磁力搜索/推送、多仓探测、分域源查询、挂载盘浏览、用户偏好/推荐、有声书/直播/音乐/下载、离线缓存与系统运维）
 
 ---
 
@@ -140,20 +140,24 @@ curl -s -X POST http://127.0.0.1:8080/api/mcp \
 | `mediago_upcoming_catalog` | 只读 | `refresh` | 获取即将上线影视目录列表 |
 | `mediago_upcoming_watchlist` | 只读/写（业务） | `action`, `user_id`, `title` | 查看、添加或移除用户的即将上线追更片单 |
 
-### 3.5 音乐、有声书、番剧、直播 EPG 与下载（8 个）
+### 3.5 音乐、有声书、番剧、直播 EPG 与下载（12 个）
 
 | 工具名 | 权限 | 关键参数（`*` 必填） | 功能说明 |
 | :--- | :--- | :--- | :--- |
 | `mediago_music_sources` | 只读 | 无 | 列出已配置的音乐源及其启用与健康状态 |
+| `mediago_music_artists` | 只读 | `source`, `area`, `type`, `q`, `page`, `limit` | 查询落雪音乐网易云（`wy`）或 QQ 音乐（`tx`）歌手榜与歌手搜索 |
+| `mediago_music_artist_detail` | 只读 | `source`, `artist_id` / `name` | 获取歌手简介、热门曲目与专辑列表 |
+| `mediago_music_album_detail` | 只读 | `source`, `album_id` / `name`, `artist` | 获取专辑元信息与完整曲目列表 |
 | `mediago_audiobook_status` | 只读 | `user_id` | 获取有声书本地书库、章节数、播客 RSS 订阅及收听进度概览 |
 | `mediago_audiobook_shelf` | 只读 | `user_id` | 列出指定用户的有声书书架收藏与最新断点进度 |
-| `mediago_list_anime_subscriptions` | 只读 | 无 | 列出动漫 / Mikan 追番订阅列表 |
+| `mediago_list_anime_subscriptions` | 只读 | 无 | 列出动漫 / Mikan 追番订阅列表（含过滤规则与 `auto_download` 状态） |
+| `mediago_anime_set_auto_download` | 写（受控） | `anime_id*`, `auto_download*` | 开启或关闭指定追番订阅的新种自动推送 qBittorrent / Transmission 下载开关 |
 | `mediago_crawl_anime` | 写（受控） | `season` / `year` | 手动触发日漫季度目录或国漫年份目录抓取 |
 | `mediago_list_downloads` | 只读 | `limit` | 查询当前 HTTP / 番剧下载队列与已完成任务列表 |
 | `mediago_epg_config` | 只读 | 无 | 获取当前直播 EPG 配置、刷新间隔及本地缓存频道数 |
 | `mediago_refresh_epg` | 写（受控） | 无 | 立即刷新全站 EPG 电视节目单本地缓存 |
 
-### 3.6 投屏、私有库、离线缓存、授权与系统运维（15 个）
+### 3.6 投屏、私有库、通知中心、离线缓存、授权与系统运维（19 个）
 
 | 工具名 | 权限 | 关键参数（`*` 必填） | 功能说明 |
 | :--- | :--- | :--- | :--- |
@@ -170,7 +174,11 @@ curl -s -X POST http://127.0.0.1:8080/api/mcp \
 | `mediago_cache_prune` | 写（受控） | `kind` | 按策略裁剪或定向清理缓存（`policy`/`catalog`/`covers`/`music`/`epg`/`anime`/`aggregate`/`play`） |
 | `mediago_cache_clear` | 写（受控） | `module*` | 按模块显式清空缓存（支持 `tvbox`/`clouddrive`/`music`/`audiobook`/`douban`/`all` 等 18 类） |
 | `mediago_optimize_sqlite` | 写（受控） | 无 | 执行 SQLite 数据库 `VACUUM` 与索引压缩 |
+| `mediago_notifications_config_get` | 只读 | 无 | 获取多渠道通知中心脱敏配置、兼容旧版渠道、5 大模块规则及日志数 |
+| `mediago_notifications_config_save` | 写（受控） | `channels`, `modules` | 更新多渠道通知中心渠道配置或分模块策略并热生效（未改密钥自动保留） |
+| `mediago_notifications_test` | 写（受控） | `channel_id*` | 向指定通知渠道发送测试消息并记录投递日志 |
+| `mediago_notifications_logs` | 只读 | `limit` | 查询通知中心最近推送投递日志（最多 50 条） |
 | `mediago_update_setting` | 写（受控） | `key*`, `value*` | 修改单个非敏感系统运行时配置（必要时触发平滑重启） |
 | `mediago_reset_user_data` | 写（业务） | `user_id*`, `confirm*` | 重置指定用户（或 `all`）的收藏、历史、偏好、推荐模型与片单数据 |
 
-> 实现分布：`apps/server/mcp.go`（6 个核心工具）+ `apps/server/mcp_business_tools.go`（18 个业务工具）+ `apps/server/mcp_ops_tools.go`（28 个扩展与运维工具）+ `apps/server/mcp_domain_tools.go`（8 个 v2.62 订阅源/网盘/磁力/多仓/挂载盘工具）= **60 个工具**，并受 `scripts/check_modular_health.py` 门禁强校验。
+> 实现分布：`apps/server/mcp.go`（6 个核心工具）+ `apps/server/mcp_business_tools.go`（18 个业务工具）+ `apps/server/mcp_ops_tools.go`（28 个扩展与运维工具）+ `apps/server/mcp_domain_tools.go`（16 个 v2.62 订阅源/网盘/磁力/多仓/挂载盘/通知中心/追番/歌手专辑工具）= **68 个工具**，并受 `scripts/check_modular_health.py` 门禁强校验。

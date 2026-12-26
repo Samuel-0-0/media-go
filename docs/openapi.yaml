@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: MediaGo HTTP API
-  version: 2.62.36
+  version: 2.62.106
   description: |
     Machine-readable OpenAPI 3.1.0 specification for MediaGo self-hosted media aggregation platform.
     Automatically synchronized with apps/server/routes.go and enforced by scripts/check_modular_health.py.
@@ -12,6 +12,8 @@ servers:
 security:
   - SessionCookie: []
 tags:
+  - name: Notifications
+    description: 多渠道通知中心配置、测试与投递日志
   - name: System & Auth
   - name: Analytics
   - name: AI Concierge
@@ -103,6 +105,12 @@ components:
           type: string
         current_hero_title:
           type: string
+        screen_frame:
+          type: string
+          description: Optional base64 data URL (image/jpeg|png|webp, max 512x288) captured from active same-origin video for VLM vision chat
+        watch_along:
+          type: boolean
+          description: Optional flag for proactive Watch-Along companion commentary mode
         tz_offset_min:
           type: integer
     ConciergeChatResponse:
@@ -139,6 +147,13 @@ components:
           type: string
         duration_sec:
           type: integer
+        source_name:
+          type: string
+        alternatives:
+          type: array
+          description: 跨平台聚合搜索合并后的备选音源曲目列表
+          items:
+            $ref: "#/components/schemas/MusicTrack"
     HealthResponse:
       type: object
       required:
@@ -871,7 +886,235 @@ components:
             $ref: "#/components/schemas/MusicTrack"
         total:
           type: integer
+    NotificationChannel:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        type:
+          type: string
+          enum: [wecom_bot, wecom_app, telegram, bark, dingtalk, feishu, custom_webhook]
+        enabled:
+          type: boolean
+        webhook_url:
+          type: string
+        secret:
+          type: string
+        corp_id:
+          type: string
+        agent_id:
+          type: string
+        corp_secret:
+          type: string
+        to_user:
+          type: string
+        bot_token:
+          type: string
+        chat_id:
+          type: string
+        device_key:
+          type: string
+        api_base_url:
+          type: string
+        bark_group:
+          type: string
+        bark_sound:
+          type: string
+        method:
+          type: string
+        headers:
+          type: object
+          additionalProperties:
+            type: string
+        body_template:
+          type: string
+    NotificationModuleRule:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        events:
+          type: object
+          additionalProperties:
+            type: boolean
+        channel_ids:
+          type: array
+          items:
+            type: string
+        include_detail:
+          type: boolean
+        include_image:
+          type: boolean
+        include_link:
+          type: boolean
+        include_fields:
+          type: boolean
+        title_prefix:
+          type: string
+        custom_template:
+          type: string
+    NotificationDeliveryLog:
+      type: object
+      properties:
+        id:
+          type: string
+        timestamp:
+          type: string
+        module:
+          type: string
+        event:
+          type: string
+        channel_id:
+          type: string
+        channel_name:
+          type: string
+        channel_type:
+          type: string
+        title:
+          type: string
+        status:
+          type: string
+        error:
+          type: string
+    NotificationCenterConfig:
+      type: object
+      properties:
+        channels:
+          type: array
+          items:
+            $ref: "#/components/schemas/NotificationChannel"
+        legacy_channels:
+          type: array
+          items:
+            $ref: "#/components/schemas/NotificationChannel"
+        modules:
+          type: object
+          additionalProperties:
+            $ref: "#/components/schemas/NotificationModuleRule"
+        logs:
+          type: array
+          items:
+            $ref: "#/components/schemas/NotificationDeliveryLog"
+    NotificationTestRequest:
+      type: object
+      properties:
+        channel_id:
+          type: string
+        channel:
+          $ref: "#/components/schemas/NotificationChannel"
 paths:
+  "/api/notifications/config":
+    get:
+      summary: 获取多渠道通知中心配置与最近投递日志
+      tags: [Notifications]
+      responses:
+        '200':
+          description: 当前脱敏渠道配置、兼容旧版渠道、模块策略与最近 50 条日志
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationCenterConfig"
+        '401':
+          description: Unauthorized
+        '403':
+          description: Admin privileges required
+    put:
+      summary: 保存多渠道通知中心配置（热生效）
+      tags: [Notifications]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NotificationCenterConfig"
+      responses:
+        '200':
+          description: 保存成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationCenterConfig"
+        '401':
+          description: Unauthorized
+        '403':
+          description: Admin privileges required
+    post:
+      summary: 保存多渠道通知中心配置（POST 兼容）
+      tags: [Notifications]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NotificationCenterConfig"
+      responses:
+        '200':
+          description: 保存成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationCenterConfig"
+        '401':
+          description: Unauthorized
+        '403':
+          description: Admin privileges required
+  "/api/notifications/test":
+    post:
+      summary: 发送多渠道通知测试消息
+      tags: [Notifications]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NotificationTestRequest"
+      responses:
+        '200':
+          description: 测试消息已送达
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+        '401':
+          description: Unauthorized
+        '403':
+          description: Admin privileges required
+  "/api/notifications/logs":
+    get:
+      summary: 获取最近 50 条推送投递日志
+      tags: [Notifications]
+      responses:
+        '200':
+          description: 投递日志列表
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  logs:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/NotificationDeliveryLog"
+        '401':
+          description: Unauthorized
+        '403':
+          description: Admin privileges required
+    delete:
+      summary: 清空推送投递日志
+      tags: [Notifications]
+      responses:
+        '200':
+          description: 已清空
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+        '401':
+          description: Unauthorized
+        '403':
+          description: Admin privileges required
   "/api/settings":
     get:
       tags: ["System & Auth"]
@@ -3139,10 +3382,10 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
         "401":
           description: Unauthorized
-  "/api/concierge/live2d/models":
+  "/api/concierge/mascot/skins":
     get:
       tags: ["AI Concierge"]
-      summary: "concierge Live2 DList (/api/concierge/live2d/models)"
+      summary: "concierge Mascot Skins List (/api/concierge/mascot/skins)"
       x-extensions: ["ai_concierge"]
       responses:
         "200":
@@ -3160,10 +3403,39 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
         "401":
           description: Unauthorized
-  "/api/concierge/live2d/upload":
+  "/api/concierge/mascot/upload":
     post:
       tags: ["AI Concierge"]
-      summary: "concierge Live2 DUpload (/api/concierge/live2d/upload)"
+      summary: "concierge Mascot Skin Upload (/api/concierge/mascot/upload)"
+      x-no-store: true
+      x-extensions: ["ai_concierge"]
+      requestBody:
+        required: false
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+  "/api/concierge/mascot/delete":
+    post:
+      tags: ["AI Concierge"]
+      summary: "concierge Mascot Skin Delete (/api/concierge/mascot/delete)"
       x-no-store: true
       x-extensions: ["ai_concierge"]
       requestBody:
@@ -3189,10 +3461,61 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
         "401":
           description: Unauthorized
-  "/api/concierge/live2d/delete":
+  "/api/concierge/mascot/files/":
+    get:
+      tags: ["AI Concierge"]
+      summary: "concierge Mascot Skin Files (/api/concierge/mascot/files/)"
+      x-extensions: ["ai_concierge"]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+  "/api/concierge/live/config":
+    get:
+      tags: ["AI Concierge"]
+      summary: "concierge Live Multimodal Config (/api/concierge/live/config)"
+      x-no-store: true
+      x-extensions: ["ai_concierge"]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+        "401":
+          description: Unauthorized
+  "/api/concierge/memories":
+    get:
+      tags: ["AI Concierge"]
+      summary: "concierge Memories List (/api/concierge/memories)"
+      x-no-store: true
+      x-extensions: ["ai_concierge"]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        "401":
+          description: Unauthorized
     post:
       tags: ["AI Concierge"]
-      summary: "concierge Live2 DDelete (/api/concierge/live2d/delete)"
+      summary: "concierge Memories Save (/api/concierge/memories)"
       x-no-store: true
       x-extensions: ["ai_concierge"]
       requestBody:
@@ -3218,53 +3541,19 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
         "401":
           description: Unauthorized
-  "/api/concierge/live2d/files/":
-    get:
+  "/api/concierge/memories/delete":
+    post:
       tags: ["AI Concierge"]
-      summary: "concierge Live2 DFiles (/api/concierge/live2d/files/)"
+      summary: "concierge Memories Delete (/api/concierge/memories/delete)"
+      x-no-store: true
       x-extensions: ["ai_concierge"]
-      responses:
-        "200":
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: true
-        "400":
-          description: Bad Request
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-        "401":
-          description: Unauthorized
-  "/api/concierge/live2d/builtin-status":
-    get:
-      tags: ["AI Concierge"]
-      summary: "concierge Live2 DBuiltin Status (/api/concierge/live2d/builtin-status)"
-      x-extensions: ["ai_concierge"]
-      responses:
-        "200":
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: true
-        "400":
-          description: Bad Request
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-        "401":
-          description: Unauthorized
-  "/api/concierge/live2d/builtin/":
-    get:
-      tags: ["AI Concierge"]
-      summary: "concierge Live2 DBuiltin (/api/concierge/live2d/builtin/)"
-      x-extensions: ["ai_concierge"]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
       responses:
         "200":
           description: OK
@@ -3284,14 +3573,14 @@ paths:
   "/api/tvbox/magnet/search":
     get:
       summary: "tvbox Magnet Aggregate Search (/api/tvbox/magnet/search)"
-      tags: ["tvbox"]
+      tags: ["TVBox & Live"]
       responses:
         "200":
           description: "OK"
   "/api/tvbox/subscriptions/inspect-multirepo":
     post:
       summary: "tvbox Multi-Repo Inspect (/api/tvbox/subscriptions/inspect-multirepo)"
-      tags: ["tvbox"]
+      tags: ["TVBox & Live"]
       responses:
         "200":
           description: "OK"
@@ -7566,6 +7855,90 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
         "401":
           description: Unauthorized
+  "/api/music/artists":
+    get:
+      tags: ["Music"]
+      summary: "music Artists (/api/music/artists)"
+      x-extensions: ["music"]
+      parameters:
+        - name: source
+          in: query
+          schema: { type: string, enum: ["wy", "tx"] }
+        - name: area
+          in: query
+          schema: { type: string }
+        - name: type
+          in: query
+          schema: { type: string }
+        - name: q
+          in: query
+          schema: { type: string }
+        - name: page
+          in: query
+          schema: { type: integer }
+        - name: limit
+          in: query
+          schema: { type: integer }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+        "502":
+          description: Upstream error
+  "/api/music/artists/detail":
+    get:
+      tags: ["Music"]
+      summary: "music Artist Detail (/api/music/artists/detail)"
+      x-extensions: ["music"]
+      parameters:
+        - name: source
+          in: query
+          schema: { type: string, enum: ["wy", "tx"] }
+        - name: id
+          in: query
+          schema: { type: string }
+        - name: name
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+        "400":
+          description: Missing id or name
+  "/api/music/albums/detail":
+    get:
+      tags: ["Music"]
+      summary: "music Album Detail (/api/music/albums/detail)"
+      x-extensions: ["music"]
+      parameters:
+        - name: source
+          in: query
+          schema: { type: string, enum: ["wy", "tx"] }
+        - name: id
+          in: query
+          schema: { type: string }
+        - name: name
+          in: query
+          schema: { type: string }
+        - name: artist
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+        "400":
+          description: Missing id or name
   "/api/music/playlists/sync":
     post:
       tags: ["Music"]
@@ -7710,6 +8083,34 @@ paths:
       tags: ["Anime & Mikan"]
       summary: "mikan Candidates (/api/mikan/candidates)"
       x-extensions: ["anime"]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+  "/api/mikan/auto-match":
+    post:
+      tags: ["Anime & Mikan"]
+      summary: "mikan Auto Match (/api/mikan/auto-match)"
+      x-extensions: ["anime"]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
       responses:
         "200":
           description: OK
@@ -7872,9 +8273,22 @@ paths:
         "401":
           description: Unauthorized
   "/api/mikan/filters":
+    get:
+      tags: ["Anime & Mikan"]
+      summary: "Get per-anime Mikan filter rules (?anime_id=)"
+      x-no-store: true
+      x-extensions: ["anime"]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
     post:
       tags: ["Anime & Mikan"]
-      summary: "mikan Filters (/api/mikan/filters)"
+      summary: "Save per-anime Mikan filter rules (subgroup, keywords, exclude_keywords) and refilter RSS"
       x-no-store: true
       x-extensions: ["anime"]
       requestBody:
@@ -8018,3 +8432,116 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
         "401":
           description: Unauthorized
+  "/api/concierge/mascot/rename":
+    post:
+      tags: ["AI Concierge"]
+      summary: "concierge Mascot Rename (/api/concierge/mascot/rename)"
+      x-no-store: true
+      x-extensions: ["ai_concierge"]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+  "/api/concierge/mascot/builtin/":
+    get:
+      tags: ["AI Concierge"]
+      summary: "concierge Mascot Builtin Files (/api/concierge/mascot/builtin/)"
+      x-extensions: ["ai_concierge"]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        "404":
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  "/api/concierge/dance-choreography":
+    post:
+      tags: ["AI Concierge"]
+      summary: "concierge Dance Choreography (/api/concierge/dance-choreography)"
+      x-no-store: true
+      x-extensions: ["ai_concierge"]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+  "/api/concierge/generate-motion":
+    post:
+      tags: ["AI Concierge"]
+      summary: "concierge Generate Motion (/api/concierge/generate-motion)"
+      x-no-store: true
+      x-extensions: ["ai_concierge"]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                prompt:
+                  type: string
+                duration_sec:
+                  type: number
+                loop:
+                  type: boolean
+              required: ["prompt"]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden

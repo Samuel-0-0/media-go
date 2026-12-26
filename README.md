@@ -9,7 +9,7 @@
 *影视、直播、动漫、音乐与网盘私有库一处聚合。开箱即用，全端接续，数据只留在你自己的设备上。*
 
 <p>
-  <a href="https://github.com/Samuel-0-0/media-go/releases"><img src="https://img.shields.io/badge/Version-v2.62.36-f59e0b?style=for-the-badge" alt="Version" /></a>
+  <a href="https://github.com/Samuel-0-0/media-go/releases"><img src="https://img.shields.io/badge/Version-v2.62.106-f59e0b?style=for-the-badge" alt="Version" /></a>
   <a href="https://github.com/Samuel-0-0/media-go/pkgs/container/media-go"><img src="https://img.shields.io/badge/GHCR-amd64%20%7C%20arm64-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="GHCR Docker Image" /></a>
   <img src="https://img.shields.io/badge/i18n-8%20Languages-06b6d4?style=for-the-badge" alt="8 Languages" />
   <img src="https://img.shields.io/badge/多端适配-桌面%20%7C%20手机%20%7C%20PWA%20%7C%20车机-10b981?style=for-the-badge" alt="Multi-Device" />
@@ -96,8 +96,8 @@
 ### 📊 观影报告 · 🛠️ 源治理 · 🩺 省心运维
 - **观影数据分析**：直观统计你的累计观看时长、90 天活跃热力图、7×24 习惯矩阵、内容偏好分布与本地个性化推荐模型，支持多用户独立空间与管理员总览。
 - **可视化数据源中心**：订阅导入、10 阶段全量治理流水线、自动去重、定时健康巡检、水印源筛选一站搞定，失效源自动清理不再碍眼。
-- **系统体检与消息通知**：内置系统一键体检与定时巡检，发现磁盘不足、源异常等问题自动推送到企业微信或飞书；支持全量配置一键备份还原与版本在线热更新。
-- **原生 AI 工具接入 (MCP)**：内置 **60 个 MCP 工具**（含全网盘搜索/解析、磁力搜索/推送、多仓探测与分域源查询），可接入 Claude Desktop、Cursor、Cherry Studio 等 AI 客户端，用一句话让 AI 帮你搜片、查源状态或安排离线缓存。
+- **系统体检与多渠道通知中心**：内置系统一键体检、定时巡检与 7 渠道通知中心（企业微信群机器人/自建应用、Telegram、Bark、钉钉、飞书、通用 Webhook），支持按模块（追番/上映/源治理/体检/离线缓存）自定义事件、目标渠道与内容要素，追番新种可自动推送 qBittorrent / Transmission 下载；支持全量配置一键备份还原与版本在线热更新。
+- **原生 AI 工具接入 (MCP)**：内置 **68 个 MCP 工具**（含全网盘搜索/解析、磁力搜索/推送、多仓探测、分域源查询、多渠道通知中心、追番自动下载与落雪音乐歌手/专辑查询），可接入 Claude Desktop、Cursor、Cherry Studio 等 AI 客户端，用一句话让 AI 帮你搜片、查源状态或安排离线缓存。
 
 ---
 
@@ -175,7 +175,7 @@ MediaGo 默认提供免费基础能力（普通订阅观看、音乐播放等）
 
 <div align="center">
 
-仓库地址：[github.com/Samuel-0-0/media-go](https://github.com/Samuel-0-0/media-go) · 当前版本：**v2.62.36**
+仓库地址：[github.com/Samuel-0-0/media-go](https://github.com/Samuel-0-0/media-go) · 当前版本：**v2.62.106**
 
 **如果 MediaGo 让你的日常观影更轻松省心，欢迎点一颗 ⭐ Star 支持！**
 
