@@ -84,6 +84,10 @@ class AppPackagerTests(unittest.TestCase):
             tauri_conf = json.loads((work_dir / "desktop-tauri/src-tauri/tauri.conf.json").read_text(encoding="utf-8"))
             self.assertEqual(tauri_conf["productName"], "My MediaGo")
             self.assertEqual(tauri_conf["identifier"], "com.custom.mediago")
+            self.assertEqual(tauri_conf["build"]["frontendDist"], "../web")
+            web_index = work_dir / "desktop-tauri/web/index.html"
+            self.assertTrue(web_index.is_file(), "desktop-tauri/web/index.html must exist for Tauri frontendDist")
+            self.assertIn("https://192.168.88.27", web_index.read_text(encoding="utf-8"))
             self.assertIn("--ignore-certificate-errors", tauri_conf["app"]["windows"][0]["additionalBrowserArgs"])
             self.assertTrue((work_dir / "desktop-tauri/src-tauri/icons/icon.ico").is_file())
             self.assertTrue((work_dir / "desktop-tauri/src-tauri/icons/icon.icns").is_file())

@@ -4,7 +4,7 @@
   "version": "{{APP_VERSION}}",
   "identifier": "{{APP_ID}}",
   "build": {
-    "frontendDist": "../dist"
+    "frontendDist": "../web"
   },
   "app": {
     "withGlobalTauri": false,
