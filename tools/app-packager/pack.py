@@ -33,6 +33,25 @@ DEFAULT_OUT_DIR = TOOL_DIR / "out"
 GITHUB_API = "https://api.github.com"
 
 
+def normalize_repo_slug(raw: str) -> str:
+    """Normalize 'owner/repo', 'https://github.com/owner/repo(.git)', or SSH URL to 'owner/repo'."""
+    cleaned = (raw or "").strip()
+    if not cleaned:
+        return ""
+    m = re.search(r"github\.com[:/]([^/]+/[^/]+?)(?:\.git)?/?$", cleaned, re.IGNORECASE)
+    if m:
+        cleaned = m.group(1)
+    cleaned = cleaned.strip("/")
+    if cleaned.endswith(".git"):
+        cleaned = cleaned[:-4]
+    parts = [p for p in cleaned.split("/") if p]
+    if len(parts) != 2 or any(ch.isspace() for ch in cleaned):
+        raise ValueError(
+            f"Invalid GitHub repo {raw!r}. Expected 'owner/repo' or 'https://github.com/owner/repo'."
+        )
+    return f"{parts[0]}/{parts[1]}"
+
+
 def detect_git_repo_slug() -> str:
     """Auto-detect GitHub 'owner/repo' from git remote origin if available."""
     try:
@@ -83,7 +102,13 @@ def github_request(
             return resp.status, resp.read(), dict(resp.headers)
     except urllib.error.HTTPError as exc:
         body = exc.read().decode("utf-8", errors="replace")
-        raise RuntimeError(f"GitHub API {method} {url} failed ({exc.code}): {body}") from exc
+        hint = ""
+        if exc.code == 404:
+            hint = (
+                "\nHint: Verify repo is 'owner/repo', Token has 'Actions: Read and write' permission, "
+                "and '.github/workflows/app-packager.yml' has been pushed to the target branch."
+            )
+        raise RuntimeError(f"GitHub API {method} {url} failed ({exc.code}): {body}{hint}") from exc
 
 
 def dispatch_cloud_build(
@@ -259,6 +284,7 @@ def cmd_cloud(args: argparse.Namespace) -> int:
     if not repo:
         print("Error: missing GitHub repository (pass --repo owner/repo or set GITHUB_REPO).", file=sys.stderr)
         return 2
+    repo = normalize_repo_slug(repo)
     if not token:
         print("Error: missing GitHub Token (pass --token or set GITHUB_TOKEN / GH_TOKEN).", file=sys.stderr)
         return 2
